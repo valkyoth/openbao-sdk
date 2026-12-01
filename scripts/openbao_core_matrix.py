@@ -35,6 +35,10 @@ HISTORICAL_RESULTS_PATH = ROOT / "compat/core-flow-history/through-2.5.5.json"
 HISTORICAL_CHECKSUM_PATH = ROOT / "compat/core-flow-history/through-2.5.5.sha256"
 HARNESS_PATH = ROOT / "scripts/openbao_test_harness.py"
 TEST_PATH = ROOT / "tests/openbao_integration.rs"
+# The 2.3.0 test is the archived test with openbao:: renamed to openbao_sdk::
+# and rustfmt applied. Neither digest may stand in for the other in live runs.
+PRE_RENAME_TEST_SHA256 = "15de4b5c79ef2fef282a8235d2f03450faca63d5b56ea8906b951bd996840738"
+RENAMED_TEST_SHA256 = "88c56678173a790a396541ca44f5237fb1609184b036c20ab1aceb8a7aa361eb"
 EXPECTED_RESULTS_SHA256 = "e14be6ed682254102e0ca88ada3f4192a78ce3a7de49dde842b729d8aafd64dd"
 HISTORICAL_RESULTS_SHA256 = "d7aa0b1f07d535ae8b762587ae8221cefb073ff5acba12fec3d7d5b03e1e3d8c"
 MAX_RESULTS_BYTES = 512 * 1024
@@ -174,6 +178,7 @@ def validate_matrix(
     inventory: dict[str, Any],
     *,
     require_all_passed: bool,
+    archived: bool = False,
 ) -> None:
     if set(matrix) != {
         "schema",
@@ -186,12 +191,17 @@ def validate_matrix(
         "records",
     }:
         raise MatrixError("core-flow evidence top-level fields are invalid")
+    test_digest = source_hash(TEST_PATH)
+    if archived:
+        if test_digest != RENAMED_TEST_SHA256:
+            raise MatrixError("integration test differs from the reviewed crate rename")
+        test_digest = PRE_RENAME_TEST_SHA256
     if (
         matrix["schema"] != "openbao-core-flow-results/v1"
         or matrix["generator_version"] != 1
         or matrix["release_inventory_sha256"] != EXPECTED_LOCK_SHA256
         or matrix["harness_sha256"] != source_hash(HARNESS_PATH)
-        or matrix["test_definition_sha256"] != source_hash(TEST_PATH)
+        or matrix["test_definition_sha256"] != test_digest
         or matrix["scope"]
         != {
             "compatibility_status": "tested-subset",
@@ -391,8 +401,8 @@ def verify() -> None:
         inventory = validate_lock_files()
     except LockValidationError as error:
         raise MatrixError("immutable release inventory validation failed") from error
-    validate_matrix(matrix, inventory, require_all_passed=True)
-    print(f"OpenBao core matrix: {len(matrix['records'])} exact releases verified")
+    validate_matrix(matrix, inventory, require_all_passed=True, archived=True)
+    print(f"OpenBao core matrix: {len(matrix['records'])} historical releases verified")
 
 
 def expect_rejected(label: str, operation: Any) -> None:
@@ -409,8 +419,13 @@ def self_test() -> None:
         inventory = validate_lock_files()
     except LockValidationError as error:
         raise MatrixError("immutable release inventory validation failed") from error
-    validate_matrix(matrix, inventory, require_all_passed=True)
+    validate_matrix(matrix, inventory, require_all_passed=True, archived=True)
+    expect_rejected("historical test accepted as a live run",
+                    lambda: validate_matrix(matrix, inventory, require_all_passed=True))
     mutations: list[tuple[str, dict[str, Any]]] = []
+    relabelled = copy.deepcopy(matrix)
+    relabelled["test_definition_sha256"] = RENAMED_TEST_SHA256
+    mutations.append(("historical run relabelled as post-rename", relabelled))
     for field in ("harness_sha256", "test_definition_sha256"):
         stale_input = copy.deepcopy(matrix)
         stale_input[field] = "0" * 64
@@ -441,7 +456,7 @@ def self_test() -> None:
         expect_rejected(
             label,
             lambda mutation=mutation: validate_matrix(
-                mutation, inventory, require_all_passed=True
+                mutation, inventory, require_all_passed=True, archived=True
             ),
         )
     expect_rejected(
