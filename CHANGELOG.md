@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+## 2.2.7
+
+- Update the primary Rust toolchain to 1.100.1; the MSRV remains 1.90.0.
+- Refresh crate dependencies and CI tool pins without adding server or plugin profiles.
+
 ## 2.2.6
 
 - Add exact core SDK profiles for OpenBao 2.6.6 and 2.7.3.

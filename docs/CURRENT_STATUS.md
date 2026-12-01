@@ -8,6 +8,11 @@ the [README](../README.md). For endpoint-level classifications, see
 
 ## Release Snapshot
 
+### SDK 2.2.7
+
+The [2.2.7 maintenance update](../release-notes/RELEASE_NOTES_2.2.7.md) retains
+the 2.2.6 registry and plugin support matrix.
+
 ### SDK 2.2.6
 
 The normal SDK registry contains 32 exact profiles, adding OpenBao 2.6.6

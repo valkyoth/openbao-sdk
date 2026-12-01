@@ -34,15 +34,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y podman skopeo openssl pkg-config libssl-dev
       - name: Install protected Cosign
-        # sigstore/cosign-installer v4.1.3
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532
+        # sigstore/cosign-installer v4.1.4
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
         with:
           install-dir: /usr/bin
           use-sudo: true
       - name: Install primary Rust toolchain
         run: |
-          rustup toolchain install 1.100.0 --profile minimal
-          rustup default 1.100.0
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
       - name: Check supported-profile CI coverage
         run: /usr/bin/python3 -E -s -S -B scripts/openbao_current_ci.py --check-coverage
       - name: Build unprivileged public SDK test
