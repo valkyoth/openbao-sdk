@@ -18,7 +18,7 @@
 <br>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/valkyoth/openbao-sdk/v2.1.9/.github/images/openbao_rust_crate.webp" alt="OpenBao Rust crate overview">
+  <img src="https://raw.githubusercontent.com/valkyoth/openbao-sdk/main/.github/images/openbao-sdk.webp" alt="OpenBao Rust SDK overview">
 </p>
 
 # OpenBao Rust SDK
