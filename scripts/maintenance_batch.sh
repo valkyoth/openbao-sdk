@@ -9,8 +9,8 @@ if (( $# == 0 )) || [[ $# == 1 && ( $1 == --plan || $1 == --full || $1 == --cont
   exec /usr/bin/python3 -E -s -S -B scripts/maintenance_checks.py "$@"
 fi
 case "$#:${1-}" in
-  1:--prior-patch-sdk|1:--remaining-sdk|1:--maintenance-normal|1:--maintenance-core|1:--maintenance-patches|1:--sdk-refresh|1:--release-refresh) ;;
-  *) echo "Usage: bash scripts/maintenance_batch.sh [--plan|--full|--control-groups|--prior-patch-sdk|--remaining-sdk|--maintenance-normal|--maintenance-core|--maintenance-patches|--sdk-refresh|--release-refresh]" >&2; exit 2 ;;
+  1:--prior-candidates|1:--prior-patch-sdk|1:--remaining-sdk|1:--maintenance-normal|1:--maintenance-core|1:--maintenance-patches|1:--sdk-refresh|1:--release-refresh) ;;
+  *) echo "Usage: bash scripts/maintenance_batch.sh [--plan|--full|--control-groups|--prior-candidates|--prior-patch-sdk|--remaining-sdk|--maintenance-normal|--maintenance-core|--maintenance-patches|--sdk-refresh|--release-refresh]" >&2; exit 2 ;;
 esac
 # mktemp creates a private directory. Do not change the umask inherited by fixtures.
 dir=$(mktemp -d /tmp/openbao-maintenance-batch-XXXXXXXX)
@@ -40,7 +40,11 @@ sdk_job() {
     return
   fi
   local dest
-  if ! dest=$(stage_binary "$label" "$mode"); then record FAIL "$label-artifact" -; return; fi
+  if ! dest=$(stage_binary "$label" "$mode"); then
+    record FAIL "$label-artifact" -
+    record BLOCKED "$label-live" -
+    return
+  fi
   step "$label-live" sudo "${py[@]}" "scripts/$runner.py" "${flags[@]}" --test-binary "$dest" "$@" || :
 }
 
@@ -56,6 +60,9 @@ stage_binary() {
         $binary != "$target/debug/"* ]]; then return 1; fi
   hash=$(sha256sum "$binary") || return 1
   hash=${hash%% *}
+  # Cargo can emit only build/.../out on a clean target.
+  mkdir -p -m 700 -- "$target/debug/deps" || return 1
+  [[ $(realpath -e "$target/debug/deps") == "$target/debug/deps" && -O $target/debug/deps ]] || return 1
   dest=$target/debug/deps/openbao-${hash:0:16}
   if [[ ! -e $dest ]]; then
     ln -- "$binary" "$dest" || return 1
@@ -209,6 +216,12 @@ main() {
   elif [[ ${1-} == --maintenance-core ]]; then
     maintenance_pair normal
     maintenance_pair candidate
+  elif [[ ${1-} == --prior-candidates ]]; then
+    local suite
+    for suite in 2_6_5_sdk 2_7_2_sdk 2_7_1_sdk_advanced 2_7_2_sdk_advanced; do
+      sdk_job "$suite-candidate" "openbao_$suite" "openbao_$suite" candidate --build
+    done
+    sdk_job 270-backup-candidate check_openbao_2_7_candidate_sdk openbao_2_7_backup_sdk candidate --build-backup-test --strict-candidate
   elif [[ ${1-} == --prior-patch-sdk ]]; then
     patch_sdk_jobs 2_7_2_sdk 2_7_1_sdk_advanced 2_7_2_sdk_advanced
   elif [[ ${1-} == --remaining-sdk ]]; then

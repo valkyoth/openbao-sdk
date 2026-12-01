@@ -65,6 +65,36 @@ class MaintenanceBatchTests(unittest.TestCase):
                 for status, step, code in (("FAIL", "build", "2"), ("BLOCKED", "live", "-"))
             })
 
+            builders = {"2_6_5_sdk-candidate": "openbao_2_6_5_sdk",
+                        "2_7_2_sdk-candidate": "openbao_2_7_2_sdk",
+                        "2_7_1_sdk_advanced-candidate": "openbao_2_7_1_sdk_advanced",
+                        "2_7_2_sdk_advanced-candidate": "openbao_2_7_2_sdk_advanced",
+                        "270-backup-candidate": "check_openbao_2_7_candidate_sdk"}
+            artifact = root / "target/candidate-sdk/debug/build/pkg/out/openbao-0123456789abcdef"
+            artifact.parent.mkdir(parents=True)
+            artifact.write_bytes(b"test artifact")
+            artifact.chmod(0o700)
+            for builder in builders.values():
+                (scripts / (builder + ".py")).write_text(f'print("SDK binary: {artifact}")\n')
+            deps = root / "target/candidate-sdk/debug/deps"
+            for unsafe in (False, True):
+                if unsafe:
+                    deps.rename(deps.with_name("original"))
+                    deps.symlink_to(deps.with_name("original"), target_is_directory=True)
+                out = root / f"candidates-{unsafe}"
+                run = subprocess.run(["bash", str(batch), "--prior-candidates"], timeout=60,
+                                     capture_output=True, env={**os.environ, "PATH": f"{root}:/usr/bin:/bin",
+                                                               "FAKE_RESULTS": str(out)})
+                self.assertEqual(run.returncode, int(unsafe), run.stderr)
+                rows = (out / "summary.tsv").read_text().splitlines()[1:]
+                outcomes = [("PASS", "build", "0")]
+                outcomes += ([("FAIL", "artifact", "-"), ("BLOCKED", "live", "-")] if unsafe
+                             else [("PASS", "live", "0")])
+                self.assertEqual(set(rows), {"PASS\tdiff-check\t0"} | {
+                    f"{status}\t{label}-{step}\t{code}" for label in builders
+                    for status, step, code in outcomes})
+                self.assertEqual([p.read_bytes() for p in deps.iterdir()], [artifact.read_bytes()])
+
 
 if __name__ == "__main__":
     unittest.main()
