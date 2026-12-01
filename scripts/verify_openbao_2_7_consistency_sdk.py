@@ -7,8 +7,8 @@ import openbao_2_7_consistency_sdk as fixture
 
 snapshots = fixture.server.snapshots
 RESULT = fixture.ROOT / "compat/onboarding/2.7.0/consistency-sdk-tls-v15.json"
-EXPECTED_SHA256 = "25b21249cdb0b89b2d1c74edbf6099abc98c7561064ee0afd57e7709f3855472"
-TEST_BINARY_SHA256 = "d38f5e83bf488c29c45d96776c837d8321f621ef9417907025668225bfb4f870"
+EXPECTED_SHA256 = "0ae118a172ebc453c7a2c26dce36b7a4d22ec9c709eea01432601e7ad57a684b"
+TEST_BINARY_SHA256 = "f8265aa0e836ba5a31acc7d31c9837ec4ec323641277693cb5586fde9e05f19c"
 
 
 def validate_report(report):

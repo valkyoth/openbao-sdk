@@ -8,10 +8,10 @@ import openbao_2_7_2_sdk as fixture
 import verify_openbao_2_7_2 as initial
 
 PINS = {
-    "normal": ("00bfd1c12440f4f347c6ac820d07b8d5c834e835a8c92715c51be11516270c90",
-               "5cdb1135e616f91736064756e4ef6ffb2ffc6b529466b96c248e4d27e7fb9766"),
-    "candidate": ("eff2c3a693b7a2d9a69a47a91c70bef843e0cdf928388ef2b9296c026e72bcbf",
-                  "bb314ecbbb3beb1570fc705fb91ba47541f4b0f59ef4de2f6420a014dbb3830a"),
+    "normal": ("32107f7f515114efdfcdfcc8d154949e99aa50856bfbaa7f0765aef65841e299",
+               "20edb1d9948e19c26c21a8d03ba63bd36d8c4bfb0702226b8afee47cc9af41fa"),
+    "candidate": ("20207eae9f84a473799bc466957d1594cff613a77aec41f6ad29418ef9dfabfa",
+                  "c09d6c36b6b5c4bc78ef7fa6a2ed906c9611392cf6bc1fa4e93b774d846f4a8e"),
 }
 
 

@@ -7,8 +7,8 @@ import openbao_2_7_consistency_sdk_lag as fixture
 
 snapshots = fixture.server.snapshots
 RESULT = fixture.server.ROOT / "compat/onboarding/2.7.0/consistency-sdk-lag-tls-v15.json"
-EXPECTED_SHA256 = "c3aef54ee6f70caf7aa9f469dcd68ecbd2dbca524f03969c3a9983c98008adcf"
-TEST_BINARY_SHA256 = "d38f5e83bf488c29c45d96776c837d8321f621ef9417907025668225bfb4f870"
+EXPECTED_SHA256 = "4872aced4b366d958c575e590207f308d3d1c0d53ab3e26dc278738006fd66bc"
+TEST_BINARY_SHA256 = "f8265aa0e836ba5a31acc7d31c9837ec4ec323641277693cb5586fde9e05f19c"
 
 
 def validate_report(report):

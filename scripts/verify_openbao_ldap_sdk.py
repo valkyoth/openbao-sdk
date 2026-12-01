@@ -9,11 +9,11 @@ import verify_openbao_ldap_plugins as server
 
 base = sdk.fixture.base
 ANCHORS = {
-    "2.7.0": "c64f914745740a601bc5118d6ae6bedcce08ad780fd6cd49c7da577e0a1bb156",
-    "2.7.1": "c822733ff7f353c974f650ca5ebd174c0f699e23dd6e3f13e5e4a7f0b54ed7cc",
-    "2.7.2": "5094cf5e25b36ed2482441c28ffc7614adc8590596f9390db8c1ee1284ce3d95",
+    "2.7.0": "9aadd8161c57932a53556593760346141403892afc330e59ba3c03a715668d87",
+    "2.7.1": "bf9200157599f5712e4d71c0676febd948cc4e73ca126144668eee9dbf7198f8",
+    "2.7.2": "9a0f67fd4c37fd1a12b189bd0596aa2fd12018611395e1675c0af86b9da7a2ad",
 }
-BINARY = "05edc9b41afc033179359484e138d1c2816e9d1bff65d9af33549c5b7de0593d"
+BINARY = "ae1c2357ba970d5d756f7d8c454dab2a17d6d1787e7088a84c284d9fde4d6da6"
 
 
 def validate_operations(schema):

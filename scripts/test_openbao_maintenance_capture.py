@@ -75,7 +75,7 @@ class MaintenanceCaptureTests(unittest.TestCase):
     def test_retained_advanced_candidate_report(self):
         path = sdk.patch.ROOT / "compat/onboarding/2.7.3/sdk-advanced-candidate-tls-v3.json"
         raw = sdk.base.read_regular_file(path, 65536)
-        self.assertEqual(sdk.base.sha256(raw), "b1141b6fd3dd27c23533c2b39e1533018488953eaadafb471e58571e30aba71f")
+        self.assertEqual(sdk.base.sha256(raw), "38fb0912ed3bd86ca38dfa0c990fdb63142a8ae75dc0882dc81c5094100c9233")
         report = sdk.base.parse_json(raw, 65536)
         self.assertEqual((report["version"], report["scope"], report["outcome"]),
                          ("2.7.3", "public-sdk-strict-disposable-candidate-build", "passed"))
@@ -229,8 +229,8 @@ class MaintenanceCaptureTests(unittest.TestCase):
 
     def test_retained_candidate_reports(self):
         for version, digest in (
-            ("2.6.6", "d8d9600bee31731402fd632903c6851ef944805e4c6c92517f4b28d56c1325c1"),
-            ("2.7.3", "49855202d49dc6c2afe31fa231de986f31e6284484e20af1d5eefbf2e93d3968"),
+            ("2.6.6", "d2bf2637ea75d83274291e8e7ecb74aab1546ff9105631eeb893b87fadf02226"),
+            ("2.7.3", "646ad2b2bc04486ae76fdb100ba28401280562876202ffe13e053b37b06ca163"),
         ):
             with self.subTest(version=version):
                 raw = sdk.base.read_regular_file(sdk.patch.ROOT / "compat/onboarding" / version
@@ -285,7 +285,7 @@ class MaintenanceCaptureTests(unittest.TestCase):
         limit = 2 * 1024 * 1024
         raw = capture.base.read_regular_file(directory / "report.json", limit)
         self.assertEqual(capture.base.sha256(raw),
-                         "a54e2d6bbf0fac19de6d6cde79f6b303764d199af9a4ab1d75ce541bfb0d427e")
+                         "8a87bf2c55854b56bfac742834bd07ff8f1babd2c56c2445805839a5503c5bd9")
         report = capture.base.parse_json(raw, limit)
         self.assertEqual((report["server_version"], report["scope"], report["outcome"]),
                          ("2.7.3", "public-sdk-candidate-only", "passed"))
