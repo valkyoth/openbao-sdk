@@ -65,7 +65,7 @@ def main(temp):
         check(f'openbao = {{ package = "openbao-sdk", path = {json.dumps(str(sdk))} }}',
               'pub use openbao::Client;')
         minimal = old_dep + ', default-features = false'
-        check(minimal + ' }', '', 'requires either the rustls-tls or native-tls feature')
+        check(minimal + ' }', '', 'openbao-sdk requires either the rustls-tls or native-tls feature')
         check(minimal + ', features = ["rustls-tls"] }', 'pub use openbao::Client;')
         check(minimal + ', features = ["rustls-tls", "raw-api"] }', '', 'Add feature "raw-api-acknowledged"')
         check(minimal + ', features = ["rustls-tls", "raw-api", "raw-api-acknowledged"] }',

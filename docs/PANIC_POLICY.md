@@ -1,6 +1,6 @@
 # Panic Policy
 
-This policy applies to production library code in the `openbao` crate. A
+This policy applies to production library code in the `openbao-sdk` crate. A
 malformed request, hostile OpenBao response, unavailable transport, cancelled
 future, poisoned synchronization primitive, or exhausted configured budget must
 produce a bounded, secret-free `Error`; it must not panic or abort the caller.

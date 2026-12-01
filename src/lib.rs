@@ -109,7 +109,7 @@
 #![forbid(unsafe_code)]
 
 #[cfg(not(any(feature = "rustls-tls", feature = "native-tls")))]
-compile_error!("openbao requires either the rustls-tls or native-tls feature");
+compile_error!("openbao-sdk requires either the rustls-tls or native-tls feature");
 
 #[cfg(all(feature = "native-tls", not(feature = "native-tls-acknowledged")))]
 compile_error!(

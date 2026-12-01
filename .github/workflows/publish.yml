@@ -1,0 +1,63 @@
+name: Publish crate
+
+"on":
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Publish the SDK first, then the shim in a separate run
+        type: choice
+        options: [openbao-sdk, openbao]
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crates-io-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'valkyoth/openbao-sdk' && github.ref_type == 'tag' && github.ref_protected
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release commit
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify release tag and package
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: bash scripts/check_publish_target.sh "$GITHUB_REF" "$PACKAGE"
+      - run: cargo test --workspace --all-features --locked
+      # For the shim, Cargo must resolve its exact SDK dependency from crates.io.
+      - name: Verify selected package archive
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: bash scripts/package_cargo.sh package --registry crates-io --locked -p "$PACKAGE"
+
+  publish:
+    needs: verify
+    environment: crates-io-release
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout same release commit
+        # actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Authenticate to crates.io
+        id: auth
+        # rust-lang/crates-io-auth-action v1.0.6
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9
+      - name: Publish verified package
+        env:
+          PACKAGE: ${{ inputs.package }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --locked --registry crates-io --no-verify -p "$PACKAGE"

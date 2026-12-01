@@ -215,6 +215,8 @@ check_github_action_pin() {
 }
 
 echo "checking pinned GitHub Actions"
+check_github_action_pin actions/checkout https://github.com/actions/checkout.git 7 .github/workflows/publish.yml
+check_github_action_pin rust-lang/crates-io-auth-action https://github.com/rust-lang/crates-io-auth-action.git 1 .github/workflows/publish.yml
 check_github_action_pin actions/checkout https://github.com/actions/checkout.git 7 .github/workflows/ci.yml
 check_github_action_pin Swatinem/rust-cache https://github.com/Swatinem/rust-cache.git 2 .github/workflows/ci.yml
 check_github_action_pin taiki-e/install-action https://github.com/taiki-e/install-action.git 2 .github/workflows/ci.yml

@@ -375,7 +375,7 @@ runtime source, compiled examples, compact consumer/security documentation,
 and a public-API package smoke test. Full repository tests run before the
 extracted archive is tested and are retained in the signed source tag. Feature
 history and release details live in the [changelog](../CHANGELOG.md) and
-[GitHub releases](https://github.com/valkyoth/openbao-rust-crate/releases).
+[GitHub releases](https://github.com/valkyoth/openbao-sdk/releases).
 
 See the [API coverage document](OPENBAO_API_COVERAGE.md),
 [version-selection guide](OPENBAO_VERSION_SELECTION.md), and
