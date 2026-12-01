@@ -8,16 +8,16 @@ import openbao_2_7_2_sdk as fixture
 import verify_openbao_2_7_2 as initial
 
 PINS = {
-    "normal": ("d7767e889515e627f6ad1a3616772891ff197b0a89692b5694037a02d68c3188",
-               "2f522a90d84b582d96753dc65663dd171671faf99ccf3e1942c0a277803a6828"),
-    "candidate": ("8bce080993695a2c546f2c2d392d6eb4d7f4bc3e0d5c63937cdaee21348f2dde",
-                  "ff5c33abe8447b3562049c9c5ca01aab34f70eb45abe5d4791c55f866eaa59e2"),
+    "normal": ("00bfd1c12440f4f347c6ac820d07b8d5c834e835a8c92715c51be11516270c90",
+               "5cdb1135e616f91736064756e4ef6ffb2ffc6b529466b96c248e4d27e7fb9766"),
+    "candidate": ("eff2c3a693b7a2d9a69a47a91c70bef843e0cdf928388ef2b9296c026e72bcbf",
+                  "bb314ecbbb3beb1570fc705fb91ba47541f4b0f59ef4de2f6420a014dbb3830a"),
 }
 
 
 def output(mode):
     fixture.patch.require(mode in PINS)
-    return initial.OUTPUT / ("sdk-normal-tls-v7.json" if mode == "normal" else "sdk-candidate-tls-v7.json")
+    return initial.OUTPUT / ("sdk-normal-tls-v8.json" if mode == "normal" else "sdk-candidate-tls-v8.json")
 
 
 def expected(mode, binary):

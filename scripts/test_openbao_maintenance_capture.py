@@ -73,9 +73,9 @@ class MaintenanceCaptureTests(unittest.TestCase):
                     release.verify()
 
     def test_retained_advanced_candidate_report(self):
-        path = sdk.patch.ROOT / "compat/onboarding/2.7.3/sdk-advanced-candidate-tls-v2.json"
+        path = sdk.patch.ROOT / "compat/onboarding/2.7.3/sdk-advanced-candidate-tls-v3.json"
         raw = sdk.base.read_regular_file(path, 65536)
-        self.assertEqual(sdk.base.sha256(raw), "9ebaa51166de5b31df963bd2d3815b08e82113284c43090efd64e7470eff3115")
+        self.assertEqual(sdk.base.sha256(raw), "b1141b6fd3dd27c23533c2b39e1533018488953eaadafb471e58571e30aba71f")
         report = sdk.base.parse_json(raw, 65536)
         self.assertEqual((report["version"], report["scope"], report["outcome"]),
                          ("2.7.3", "public-sdk-strict-disposable-candidate-build", "passed"))
@@ -229,12 +229,12 @@ class MaintenanceCaptureTests(unittest.TestCase):
 
     def test_retained_candidate_reports(self):
         for version, digest in (
-            ("2.6.6", "750392fb86ad2e950c7ee5f34cf21e17658d2ae645431014696845c964711228"),
-            ("2.7.3", "1d8d6e9384e128b593cb1ea748852e1eeae15a8e8547840ffe0e16766a5aba4c"),
+            ("2.6.6", "d8d9600bee31731402fd632903c6851ef944805e4c6c92517f4b28d56c1325c1"),
+            ("2.7.3", "49855202d49dc6c2afe31fa231de986f31e6284484e20af1d5eefbf2e93d3968"),
         ):
             with self.subTest(version=version):
                 raw = sdk.base.read_regular_file(sdk.patch.ROOT / "compat/onboarding" / version
-                                                 / "sdk-candidate-tls-v2.json", 1024 * 1024)
+                                                 / "sdk-candidate-tls-v3.json", 1024 * 1024)
                 self.assertEqual(sdk.base.sha256(raw), digest)
                 report = sdk.base.parse_json(raw, 1024 * 1024)
                 self.assertEqual(report["version"], version)
@@ -281,11 +281,11 @@ class MaintenanceCaptureTests(unittest.TestCase):
 
     def test_retained_combined_plugin_sdk_candidate(self):
         root = capture.previous.ROOT / "compat"
-        directory = root / "onboarding/2.7.3/plugin-sdk-candidate-v2"
+        directory = root / "onboarding/2.7.3/plugin-sdk-candidate-v3"
         limit = 2 * 1024 * 1024
         raw = capture.base.read_regular_file(directory / "report.json", limit)
         self.assertEqual(capture.base.sha256(raw),
-                         "ffc12e993e0cc9af9360f34e628950f23d7638541fe30908a1358e37c63e2b42")
+                         "a54e2d6bbf0fac19de6d6cde79f6b303764d199af9a4ab1d75ce541bfb0d427e")
         report = capture.base.parse_json(raw, limit)
         self.assertEqual((report["server_version"], report["scope"], report["outcome"]),
                          ("2.7.3", "public-sdk-candidate-only", "passed"))

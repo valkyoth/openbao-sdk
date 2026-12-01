@@ -7,10 +7,10 @@ from pathlib import Path
 import openbao_2_7_1_sdk_advanced as fixture
 import verify_openbao_2_7_1 as initial
 
-OUTPUT = initial.OUTPUT / "sdk-advanced-candidate-tls-v9.json"
+OUTPUT = initial.OUTPUT / "sdk-advanced-candidate-tls-v10.json"
 HISTORICAL_OUTPUT = initial.OUTPUT / "sdk-advanced-candidate-tls-v2.json"
-EXPECTED_SHA256 = "e680fa99bca50c201fb86858c7e1f9837c98389039ccd0e07e55f717a91b6aad"
-TEST_BINARY_SHA256 = "fb92f54e1ac5c8520eb1eb5df19d7f523f9295e3616841c3dd3605e36da558c1"
+EXPECTED_SHA256 = "79b3700ff70450e6d352e1663bb3648324301e302ea2a144efb233cec5841bd6"
+TEST_BINARY_SHA256 = "862a81e73b07c02f464b845f539dbcb1280da83c155aca35ac377bd96bd7e455"
 HISTORICAL_EXPECTED_SHA256 = "ab0e3a80466da2e5fafaf04084a3c598812f7ab4670d3fc366c6175f3687215b"
 HISTORICAL_TEST_BINARY_SHA256 = "fb8de36a1d0bf386757d58e395d9b0b1501c6b427e7b76a76cc1c1a90695cdce"
 HISTORICAL_CANDIDATE_REGISTRY_SHA256 = "876182f813520e1a51c8bcf3b0a8910c133a0c88f3f9ab7608a691a30e05ffb6"

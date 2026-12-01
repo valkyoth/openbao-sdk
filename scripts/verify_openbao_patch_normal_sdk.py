@@ -13,18 +13,18 @@ base, harness = legacy.base, legacy.harness
 FIXTURES = {"2.6.5": legacy, "2.7.1": patch_271, "2.7.2": modern}
 # Report and sealed executable identities, independently retained for each patch.
 PINS = {
-    "2.7.1": ("060e6f43c3d8457c60b567206c3c22bf3a3f89ab71ece959f02aaded9c492d32",
-              "7e20e1e86c7951b63665c229280d6086cc043e3c1a53760f0ae0c8b1ee4865ff"),
-    "2.6.5": ("08067e7ecc97130b54ab56771f91da5ebf9f25c86357997d5ecef84e76912140",
-              "f3bf05ac7b71d41faa1abf839b48e9fa82ba091f9e6f354491743624bae7748d"),
-    "2.7.2": ("e68deb664787ca0ed99db73c92c2e91b920edfe773e956fa6c2b83303e4c0ce9",
-              "ce1a898dd34e331bd2344c8349363b39b5ed5f3d06abe37644914b14216599e5"),
+    "2.7.1": ("3d49edb73993b37e0bfb7641907ac8c755671f30a418e5fd30456288814ead42",
+              "5622dacdc5ccbf9bf0fe77951d79d3327e4335bef532c65b15b08e75f663df7c"),
+    "2.6.5": ("4b088afeca8827e28fdd55c4a78adc3a4ec9478dd5411e3999dc89ee1c4e1a4a",
+              "66b74763d90c449f9be30ade3039ae19db60b446c2eecaeca57744149d18794e"),
+    "2.7.2": ("5c9badcd5d7b394e60df171ec1f22ab4b0c3371239cc74e99440612b9abaf421",
+              "d38f5e83bf488c29c45d96776c837d8321f621ef9417907025668225bfb4f870"),
 }
 
 
 def output(version):
-    name = {"2.6.5": "sdk-normal-tls-v6.json", "2.7.1": "sdk-advanced-normal-tls-v3.json",
-            "2.7.2": "sdk-advanced-normal-tls-v7.json"}[version]
+    name = {"2.6.5": "sdk-normal-tls-v7.json", "2.7.1": "sdk-advanced-normal-tls-v4.json",
+            "2.7.2": "sdk-advanced-normal-tls-v8.json"}[version]
     return legacy.patch.ROOT / "compat/onboarding" / version / name
 
 
