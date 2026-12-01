@@ -9,7 +9,7 @@
 ))]
 #![allow(clippy::panic)]
 
-use openbao::{
+use openbao_sdk::{
     Authenticated, Client, OpenBaoCompatibilityPolicy, OpenBaoConfig, OpenBaoVersion, SecretString,
 };
 use std::{
@@ -181,7 +181,7 @@ async fn strict_workflow_list_and_scan_preserve_distinct_methods() {
         ],
     );
     ok(client.sys().list_workflows().await);
-    let options = ok(ok(openbao::ListPageOptions::new().after("one")).limit(2));
+    let options = ok(ok(openbao_sdk::ListPageOptions::new().after("one")).limit(2));
     ok(client.sys().scan_workflows(&options).await);
     ok(server.join());
 }
@@ -208,9 +208,8 @@ async fn strict_transit_rotation_keeps_legacy_empty_body_and_external_reference_
     );
     let transit = ok(client.transit("transit"));
     ok(transit.rotate_key("local").await);
-    let reference = ok(openbao::secrets::transit::TransitExternalKeyReference::new(
-        "provider", "next",
-    ));
+    let reference =
+        ok(openbao_sdk::secrets::transit::TransitExternalKeyReference::new("provider", "next"));
     let result = ok(transit.rotate_external_key("remote", &reference).await);
     assert_eq!(result.latest_version, 2);
     ok(server.join());
@@ -261,7 +260,7 @@ async fn strict_inspection_routes_are_version_specific() {
                 );
             } else {
                 assert!(
-                    matches!(result, Err(openbao::Error::Decode(message)) if message == "invalid or oversized request inspection response")
+                    matches!(result, Err(openbao_sdk::Error::Decode(message)) if message == "invalid or oversized request inspection response")
                 );
             }
             ok(server.join());
@@ -272,10 +271,9 @@ async fn strict_inspection_routes_are_version_specific() {
 #[tokio::test]
 #[ignore = "requires the disposable candidate-build verifier"]
 async fn historical_profiles_keep_legacy_rotation_and_reject_new_fields() {
-    let reference = ok(openbao::secrets::transit::TransitExternalKeyReference::new(
-        "provider", "next",
-    ));
-    let historical = openbao::openbao_profile_versions()
+    let reference =
+        ok(openbao_sdk::secrets::transit::TransitExternalKeyReference::new("provider", "next"));
+    let historical = openbao_sdk::openbao_profile_versions()
         .iter()
         .copied()
         .filter(|version| *version < OpenBaoVersion::new(2, 7, 0))
@@ -295,7 +293,7 @@ async fn historical_profiles_keep_legacy_rotation_and_reject_new_fields() {
         ok(transit.rotate_key("local").await);
         assert!(matches!(
             transit.rotate_external_key("remote", &reference).await,
-            Err(openbao::Error::UnsupportedOpenBaoCapability {
+            Err(openbao_sdk::Error::UnsupportedOpenBaoCapability {
                 endpoint: "transit.2.7",
                 ..
             })
@@ -323,7 +321,7 @@ async fn assert_externalized_engines_rejected(client: &Client<Authenticated>) {
         ];
         for error in errors {
             assert!(
-                matches!(error, Some(openbao::Error::UnsupportedOpenBaoCapability { version, .. })
+                matches!(error, Some(openbao_sdk::Error::UnsupportedOpenBaoCapability { version, .. })
                     if version == OpenBaoVersion::new(2, 7, 0)),
                 "externalized engine was not rejected by the selected profile"
             );
@@ -340,7 +338,7 @@ async fn rolling_range_uses_detected_routes_but_does_not_relax_cas_policy() {
     let old = OpenBaoVersion::new(2, 6, 3);
     let new = OpenBaoVersion::new(2, 7, 0);
     let policy = ok(OpenBaoCompatibilityPolicy::range(ok(
-        openbao::OpenBaoVersionRequirement::inclusive(old, new),
+        openbao_sdk::OpenBaoVersionRequirement::inclusive(old, new),
     )));
     for version in [old, new] {
         let (client, server) = fixture_with_policy(
@@ -356,15 +354,13 @@ async fn rolling_range_uses_detected_routes_but_does_not_relax_cas_policy() {
         ok(client.sys().list_workflows().await);
         let report = ok(client.compatibility_report().await);
         assert_eq!(report.profile_version(), Some(version));
-        let request = ok(
-            ok(openbao::sys::WorkflowWriteRequest::new(SecretString::from(
-                "flow {}",
-            )))
-            .with_cas(0),
-        );
+        let request = ok(ok(openbao_sdk::sys::WorkflowWriteRequest::new(
+            SecretString::from("flow {}"),
+        ))
+        .with_cas(0));
         assert!(matches!(
             client.sys().write_workflow("candidate", &request).await,
-            Err(openbao::Error::InvalidParameter(_))
+            Err(openbao_sdk::Error::InvalidParameter(_))
         ));
         if version == new {
             assert_externalized_engines_rejected(&client).await;
@@ -376,7 +372,7 @@ async fn rolling_range_uses_detected_routes_but_does_not_relax_cas_policy() {
 #[tokio::test]
 #[ignore = "requires the disposable candidate-build verifier"]
 async fn strict_external_key_administration_covers_all_thirteen_routes() {
-    use openbao::sys::external_keys::*;
+    use openbao_sdk::sys::external_keys::*;
     const CONFIG: &str = "/v1/sys/external-keys/configs/provider";
     const KEY: &str = "/v1/sys/external-keys/configs/provider/keys/key";
     const GRANT: &str = "/v1/sys/external-keys/configs/provider/keys/key/grants/team/transit";
@@ -469,7 +465,7 @@ async fn strict_external_key_administration_covers_all_thirteen_routes() {
         ],
     );
     let sys = client.sys();
-    let options = openbao::ListPageOptions::new();
+    let options = openbao_sdk::ListPageOptions::new();
     assert_eq!(
         ok(sys.list_external_key_configs(&options).await).keys,
         ["provider"]
@@ -547,7 +543,7 @@ async fn strict_control_group_review_and_authorization_do_not_execute() {
             },
         ],
     );
-    let accessor = ok(openbao::sys::control_groups::ControlGroupAccessor::new(
+    let accessor = ok(openbao_sdk::sys::control_groups::ControlGroupAccessor::new(
         SecretString::from(["fixture-", "accessor"].concat()),
     ));
     assert!(!ok(client.sys().read_control_group_request(&accessor).await).approved);
@@ -558,7 +554,7 @@ async fn strict_control_group_review_and_authorization_do_not_execute() {
 #[tokio::test]
 #[ignore = "requires the disposable candidate-build verifier"]
 async fn strict_pki_mldsa_and_kms_fields_use_registered_custom_mount_routes() {
-    use openbao::secrets::pki::{
+    use openbao_sdk::secrets::pki::{
         PkiExternalKeyReference, PkiGenerateKeyRequest, PkiKeyGenerationType,
     };
     let mut steps: Vec<_> = [44, 65, 87]

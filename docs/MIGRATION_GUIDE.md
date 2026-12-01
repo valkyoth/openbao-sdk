@@ -1,5 +1,21 @@
 # Migration Guide
 
+## From `openbao` 2.2.7 To 2.3.0
+
+Existing applications using `openbao = "2"` need no source changes. The
+2.3.0 package re-exports `openbao-sdk`, with the same default and optional
+features. To adopt the new name, change the dependency to `openbao-sdk`
+and imports to `openbao_sdk::`. To preserve imports, use a dependency alias:
+
+```toml
+[dependencies]
+openbao = { package = "openbao-sdk", version = "2.3" }
+```
+
+Keep your existing `features` and `default-features` settings in either case.
+Consumers pinned to 2.2.7 continue using the original implementation; their
+types are not interchangeable with 2.3.0 types.
+
 ## From `openbao` 2.2.4 To 2.2.5
 
 Exact OpenBao 2.6.5 and 2.7.2 profiles are added. External plugin selections

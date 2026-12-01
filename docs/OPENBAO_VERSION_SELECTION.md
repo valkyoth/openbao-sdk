@@ -3,7 +3,7 @@
 OpenBao documents its HTTP API below `/v1`, but that prefix is not a
 backwards-compatibility guarantee. The SDK therefore selects an immutable
 exact-release profile before a typed request is serialized. Active profiles
-in SDK `2.2.7` cover 32 reviewed releases from `2.0.0`
+in SDK `2.3.0` cover 32 reviewed releases from `2.0.0`
 through `2.7.3`, including the separate maintenance patches `2.6.4`, `2.6.5`, and `2.6.6`. Exact,
 assumed, range, strict-detection, and acknowledged-newer policies may select
 these reviewed patches; generated route dispatch never probes or falls back to an older
@@ -12,9 +12,9 @@ profile after a server error.
 The recommended policy for new applications is strict automatic detection:
 
 ```rust
-use openbao::{Client, OpenBaoCompatibilityPolicy, OpenBaoConfig};
+use openbao_sdk::{Client, OpenBaoCompatibilityPolicy, OpenBaoConfig};
 
-# fn build() -> openbao::Result<Client> {
+# fn build() -> openbao_sdk::Result<Client> {
 let config = OpenBaoConfig::new("https://bao.example.com:8200")?
     .compatibility_policy(OpenBaoCompatibilityPolicy::automatic_strict());
 Client::from_config(config)
@@ -34,11 +34,11 @@ route and falls back to another after an HTTP or decode failure.
 Use `exact` when every backend at the configured origin must run one release:
 
 ```rust
-use openbao::{OpenBaoCompatibilityPolicy, OpenBaoVersion};
+use openbao_sdk::{OpenBaoCompatibilityPolicy, OpenBaoVersion};
 
 let target = OpenBaoVersion::new(2, 2, 0);
 let policy = OpenBaoCompatibilityPolicy::exact(target)?;
-# Ok::<_, openbao::Error>(policy)
+# Ok::<_, openbao_sdk::Error>(policy)
 ```
 
 Detection fails before the requested operation when the health response does
@@ -52,7 +52,7 @@ Use `range` only for a controlled rolling upgrade whose minimum and maximum
 are both exact locked releases:
 
 ```rust
-use openbao::{
+use openbao_sdk::{
     OpenBaoCompatibilityPolicy, OpenBaoVersion, OpenBaoVersionRequirement,
 };
 
@@ -61,7 +61,7 @@ let requirement = OpenBaoVersionRequirement::inclusive(
     OpenBaoVersion::new(2, 5, 5),
 )?;
 let policy = OpenBaoCompatibilityPolicy::range(requirement)?;
-# Ok::<_, openbao::Error>(policy)
+# Ok::<_, openbao_sdk::Error>(policy)
 ```
 
 The detected exact release selects the routing profile. A range does not build
@@ -86,10 +86,10 @@ Use `assume` only when a trusted proxy blocks `/sys/health` and deployment
 configuration already pins the exact server release:
 
 ```rust
-use openbao::{OpenBaoCompatibilityPolicy, OpenBaoVersion};
+use openbao_sdk::{OpenBaoCompatibilityPolicy, OpenBaoVersion};
 
 let policy = OpenBaoCompatibilityPolicy::assume(OpenBaoVersion::new(2, 2, 0))?;
-# Ok::<_, openbao::Error>(policy)
+# Ok::<_, openbao_sdk::Error>(policy)
 ```
 
 No server request verifies this value. Reports are always `Assumed`, never
@@ -102,7 +102,7 @@ Strict mode rejects a server newer than the registry. A temporary emergency
 escape hatch requires an explicit acknowledgement:
 
 ```rust
-use openbao::{
+use openbao_sdk::{
     OpenBaoCompatibilityPolicy, UnknownNewerOpenBaoAcknowledgement,
 };
 
@@ -122,12 +122,12 @@ Use it only while onboarding and reviewing the new release.
 decisions from its typed fields rather than logging it:
 
 ```rust
-use openbao::OpenBaoCompatibilityStatus;
+use openbao_sdk::OpenBaoCompatibilityStatus;
 
-# async fn check(client: &openbao::Client<openbao::Authenticated>) -> openbao::Result<()> {
+# async fn check(client: &openbao_sdk::Client<openbao_sdk::Authenticated>) -> openbao_sdk::Result<()> {
 let report = client.compatibility_report().await?;
 if report.status() != OpenBaoCompatibilityStatus::Verified {
-    return Err(openbao::Error::Internal("OpenBao profile was not verified"));
+    return Err(openbao_sdk::Error::Internal("OpenBao profile was not verified"));
 }
 # Ok(())
 # }

@@ -1,0 +1,103 @@
+[package]
+name = "openbao"
+version = "2.3.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT OR Apache-2.0"
+description = "Compatibility re-export of openbao-sdk, the independently maintained Rust SDK for OpenBao"
+repository = "https://github.com/valkyoth/openbao-sdk"
+documentation = "https://docs.rs/openbao"
+readme = "README.md"
+
+[dependencies]
+openbao-sdk = { path = "../..", version = "=2.3.0", default-features = false }
+
+[features]
+default = [
+    "approle",
+    "cert-auth",
+    "cubbyhole",
+    "database",
+    "identity",
+    "jwt-auth",
+    "kerberos-auth",
+    "kubernetes-auth",
+    "ldap-auth",
+    "userpass",
+    "token",
+    "kv1",
+    "kv2",
+    "kubernetes",
+    "ldap",
+    "pki",
+    "rabbitmq",
+    "ssh",
+    "totp",
+    "transit",
+    "sys",
+    "rustls-tls",
+]
+approle = ["openbao-sdk/approle"]
+cert-auth = ["openbao-sdk/cert-auth"]
+cubbyhole = ["openbao-sdk/cubbyhole"]
+consistency = ["openbao-sdk/consistency"]
+database = ["openbao-sdk/database"]
+identity = ["openbao-sdk/identity"]
+jwt-auth = ["openbao-sdk/jwt-auth"]
+oidc-get-callback-acknowledged = ["openbao-sdk/oidc-get-callback-acknowledged"]
+identity-template-overrides-acknowledged = ["openbao-sdk/identity-template-overrides-acknowledged"]
+kerberos-auth = ["openbao-sdk/kerberos-auth"]
+kubernetes-auth = ["openbao-sdk/kubernetes-auth"]
+ldap-auth = ["openbao-sdk/ldap-auth"]
+radius-auth = ["openbao-sdk/radius-auth"]
+radius-auth-acknowledged = ["openbao-sdk/radius-auth-acknowledged"]
+userpass = ["openbao-sdk/userpass"]
+token = ["openbao-sdk/token"]
+kv1 = ["openbao-sdk/kv1"]
+kv2 = ["openbao-sdk/kv2"]
+kubernetes = ["openbao-sdk/kubernetes"]
+ldap = ["openbao-sdk/ldap"]
+pki = ["openbao-sdk/pki"]
+acme-protocol = ["openbao-sdk/acme-protocol"]
+rabbitmq = ["openbao-sdk/rabbitmq"]
+ssh = ["openbao-sdk/ssh"]
+totp = ["openbao-sdk/totp"]
+transit = ["openbao-sdk/transit"]
+transit-bytes = ["openbao-sdk/transit-bytes"]
+transit-import = ["openbao-sdk/transit-import"]
+transit-import-acknowledged = ["openbao-sdk/transit-import-acknowledged"]
+sys = ["openbao-sdk/sys"]
+dev-bootstrap = ["openbao-sdk/dev-bootstrap"]
+dev-bootstrap-acknowledged = ["openbao-sdk/dev-bootstrap-acknowledged"]
+workflow-trace = ["openbao-sdk/workflow-trace"]
+workflow-trace-acknowledged = ["openbao-sdk/workflow-trace-acknowledged"]
+unauthenticated-workflows = ["openbao-sdk/unauthenticated-workflows"]
+unauthenticated-workflows-acknowledged = ["openbao-sdk/unauthenticated-workflows-acknowledged"]
+monitor-stream = ["openbao-sdk/monitor-stream"]
+raft-stream = ["openbao-sdk/raft-stream"]
+http2 = ["openbao-sdk/http2"]
+time = ["openbao-sdk/time"]
+tokio-helpers = ["openbao-sdk/tokio-helpers"]
+tracing = ["openbao-sdk/tracing"]
+memory-lock = ["openbao-sdk/memory-lock"]
+memory-lock-acknowledged = ["openbao-sdk/memory-lock-acknowledged"]
+kani = ["openbao-sdk/kani"]
+tls12-acknowledged = ["openbao-sdk/tls12-acknowledged"]
+allow-weak-jitter-fallback-acknowledged = ["openbao-sdk/allow-weak-jitter-fallback-acknowledged"]
+raw-api = ["openbao-sdk/raw-api"]
+raw-api-acknowledged = ["openbao-sdk/raw-api-acknowledged"]
+operator-ops = ["openbao-sdk/operator-ops"]
+operator-ops-acknowledged = ["openbao-sdk/operator-ops-acknowledged"]
+unstable-internal-ops = ["openbao-sdk/unstable-internal-ops"]
+unstable-internal-ops-acknowledged = ["openbao-sdk/unstable-internal-ops-acknowledged"]
+allow-sha1-acknowledged = ["openbao-sdk/allow-sha1-acknowledged"]
+rustls-tls = ["openbao-sdk/rustls-tls"]
+native-tls = ["openbao-sdk/native-tls"]
+native-tls-acknowledged = ["openbao-sdk/native-tls-acknowledged"]
+insecure-ldap-tls-acknowledged = ["openbao-sdk/insecure-ldap-tls-acknowledged"]
+insecure-database-tls-acknowledged = ["openbao-sdk/insecure-database-tls-acknowledged"]
+sensitive-http-test-only = ["openbao-sdk/sensitive-http-test-only"]
+sensitive-http-test-only-acknowledged = ["openbao-sdk/sensitive-http-test-only-acknowledged"]
+
+[package.metadata.docs.rs]
+all-features = true

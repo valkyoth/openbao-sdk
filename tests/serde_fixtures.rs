@@ -15,22 +15,22 @@ use std::collections::BTreeMap;
 use std::error::Error;
 use std::io;
 
-use openbao::auth::token::TokenAuth;
-use openbao::auth::{jwt::JwtCelRole, kerberos::KerberosConfigDetails};
-use openbao::secrets::identity::IdentityEntityInfo;
-use openbao::secrets::kv2::Kv2Secret;
-use openbao::secrets::pki::PkiCertificateBundle;
-use openbao::secrets::pki::{PkiRole, PkiRoleDetails};
-use openbao::secrets::ssh::{SshRoleDetails, SshRoleKeyType};
-use openbao::secrets::totp::{TotpCodeDetails, TotpPeriod};
+use openbao_sdk::auth::token::TokenAuth;
+use openbao_sdk::auth::{jwt::JwtCelRole, kerberos::KerberosConfigDetails};
+use openbao_sdk::secrets::identity::IdentityEntityInfo;
+use openbao_sdk::secrets::kv2::Kv2Secret;
+use openbao_sdk::secrets::pki::PkiCertificateBundle;
+use openbao_sdk::secrets::pki::{PkiRole, PkiRoleDetails};
+use openbao_sdk::secrets::ssh::{SshRoleDetails, SshRoleKeyType};
+use openbao_sdk::secrets::totp::{TotpCodeDetails, TotpPeriod};
 #[cfg(feature = "operator-ops")]
-use openbao::sys::SealableNamespaceCreation;
-use openbao::sys::{
+use openbao_sdk::sys::SealableNamespaceCreation;
+use openbao_sdk::sys::{
     CorsConfigDetails, Health, LeaseLookupDetails, NamespaceSealStatus, PluginInfo, PolicyInfo,
     PolicyInfoDetails, PolicyList, RateLimitQuotaInfo, RateLimitQuotaList, SealStatusDetails,
     UnsealStatusDetails, VersionHistoryEntryDetails, WorkflowData, WorkflowInfo, WorkflowList,
 };
-use openbao::{ExposeSecret, ResponseEnvelope, SecretString};
+use openbao_sdk::{ExposeSecret, ResponseEnvelope, SecretString};
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]

@@ -57,7 +57,7 @@ def build():
                                 "--lib", "--no-run", "--message-format=json-render-diagnostics"], root, env, capture=True)
         artifacts = [json.loads(line) for line in messages.splitlines() if line.strip()]
         binaries = [Path(item["executable"]) for item in artifacts if item.get("reason") == "compiler-artifact"
-                    and item.get("executable") and item.get("target", {}).get("name") == "openbao"
+                    and item.get("executable") and item.get("target", {}).get("name") == "openbao_sdk"
                     and item.get("profile", {}).get("test") is True]
         patch.require(len(binaries) == 1 and before == input_hashes())
     print(f"2.7.1 advanced candidate SDK binary: {binaries[0]}")

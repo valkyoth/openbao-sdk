@@ -11,7 +11,7 @@ CURRENT_DOCUMENTS = ("README.md", "docs/CURRENT_STATUS.md", "docs/OPENBAO_VERSIO
 
 def validate(package, documents, notes):
     version = package["version"]
-    if f'openbao = "{version}"' not in documents["README.md"]:
+    if f'openbao-sdk = "{version}"' not in documents["README.md"]:
         raise ValueError("README install version must match package")
     link = f'{package["repository"]}/blob/v{version}/release-notes/RELEASE_NOTES_{version}.md'
     if documents["README.md"].count("](" + link + ")") != 1:

@@ -41,12 +41,12 @@ impl PkiSignatureOptions {
 ///
 /// Untrusted configuration cannot deserialize the acknowledgement-only override:
 /// ```compile_fail
-/// use openbao::secrets::pki::PkiRoleSigningOptions;
+/// use openbao_sdk::secrets::pki::PkiRoleSigningOptions;
 /// let _: PkiRoleSigningOptions = serde_json::from_str("{}").unwrap();
 /// ```
 /// Its fields also cannot be set through public struct literals:
 /// ```compile_fail
-/// use openbao::secrets::pki::PkiRoleSigningOptions;
+/// use openbao_sdk::secrets::pki::PkiRoleSigningOptions;
 /// let options = PkiRoleSigningOptions {
 ///     allow_globs_in_identity_templates: Some(true),
 ///     ..Default::default()

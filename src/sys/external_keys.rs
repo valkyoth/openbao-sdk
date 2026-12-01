@@ -353,7 +353,7 @@ pub enum Pkcs11Mechanism {
     doc = r#"
 SHA-1 cannot be selected without `allow-sha1-acknowledged`:
 ```compile_fail
-use openbao::sys::external_keys::Pkcs11OaepHash;
+use openbao_sdk::sys::external_keys::Pkcs11OaepHash;
 let _ = Pkcs11OaepHash::Sha1;
 ```
 "#

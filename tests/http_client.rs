@@ -27,8 +27,8 @@ use std::{
 #[cfg(feature = "raft-stream")]
 use bytes::Bytes;
 #[cfg(feature = "dev-bootstrap")]
-use openbao::sys::DevBootstrapAcknowledgement;
-use openbao::{
+use openbao_sdk::sys::DevBootstrapAcknowledgement;
+use openbao_sdk::{
     Authenticated, Client, Error, Method, OpenBaoCompatibilityPolicy, OpenBaoCompatibilityStatus,
     OpenBaoConfig, OpenBaoVersion, ResponseEnvelope, RetryPolicy, RetryableMethod, Unauthenticated,
     UnknownNewerOpenBaoAcknowledgement, sys::DevBootstrapOptions,
@@ -76,18 +76,18 @@ async fn auth_mapping_injection_and_allocation_limits_reject_before_transport() 
         vec!["p".repeat(1024 * 1024 - 1), "p".into()],
     ];
     for values in cases {
-        let mapping = openbao::auth::ldap::LdapAuthMappingRequest {
+        let mapping = openbao_sdk::auth::ldap::LdapAuthMappingRequest {
             policies: values.clone(),
             groups: vec![],
         };
-        let groups = openbao::auth::ldap::LdapAuthMappingRequest {
+        let groups = openbao_sdk::auth::ldap::LdapAuthMappingRequest {
             policies: vec!["reader".into()],
             groups: values.clone(),
         };
-        let kerberos_request = openbao::auth::kerberos::KerberosGroupRequest {
+        let kerberos_request = openbao_sdk::auth::kerberos::KerberosGroupRequest {
             policies: values.clone(),
         };
-        let radius_request = openbao::auth::radius::RadiusUserRequest { policies: values };
+        let radius_request = openbao_sdk::auth::radius::RadiusUserRequest { policies: values };
         let results = [
             ldap.write_user("alice", &mapping).await,
             ldap.write_group("team", &mapping).await,
@@ -167,7 +167,7 @@ async fn auth_mapping_encoding_preserves_wire_lists_and_empty_clear() {
         } else {
             vec![]
         };
-        let mapping = openbao::auth::ldap::LdapAuthMappingRequest {
+        let mapping = openbao_sdk::auth::ldap::LdapAuthMappingRequest {
             policies: policies.clone(),
             groups: vec![],
         };
@@ -184,7 +184,7 @@ async fn auth_mapping_encoding_preserves_wire_lists_and_empty_clear() {
         kerberos
             .write_group(
                 "team",
-                &openbao::auth::kerberos::KerberosGroupRequest {
+                &openbao_sdk::auth::kerberos::KerberosGroupRequest {
                     policies: policies.clone(),
                 },
             )
@@ -193,7 +193,7 @@ async fn auth_mapping_encoding_preserves_wire_lists_and_empty_clear() {
         radius
             .write_user(
                 "alice",
-                &openbao::auth::radius::RadiusUserRequest { policies },
+                &openbao_sdk::auth::radius::RadiusUserRequest { policies },
             )
             .await
             .unwrap_or_else(|_| panic!("RADIUS user failed"));
@@ -228,7 +228,7 @@ async fn oidc_auth_url_response_is_secret_backed_and_decode_errors_are_redacted(
         .unwrap_or_else(|_| panic!("config failed"));
     let client = Client::from_config(config).unwrap_or_else(|_| panic!("client failed"));
     let jwt = client.jwt().unwrap_or_else(|_| panic!("JWT handle failed"));
-    let request = openbao::auth::jwt::OidcAuthUrlRequest::device();
+    let request = openbao_sdk::auth::jwt::OidcAuthUrlRequest::device();
     let response = jwt
         .oidc_auth_url(&request)
         .await
@@ -364,10 +364,10 @@ async fn versioned_request_fields_fail_before_secret_transport() {
     let jwt_result = client
         .jwt_admin_at("jwt")
         .unwrap_or_else(|error| panic!("{error}"))
-        .configure(&openbao::auth::jwt::JwtConfig {
+        .configure(&openbao_sdk::auth::jwt::JwtConfig {
             oidc_client_secret: Some(test_secret(&["oidc", "-secret"])),
             skip_jwks_validation: Some(true),
-            ..openbao::auth::jwt::JwtConfig::default()
+            ..openbao_sdk::auth::jwt::JwtConfig::default()
         })
         .await;
     let jwt_error = match jwt_result {
@@ -391,10 +391,10 @@ async fn versioned_request_fields_fail_before_secret_transport() {
         .unwrap_or_else(|error| panic!("{error}"))
         .data_key(
             "service",
-            openbao::secrets::transit::TransitDataKeyType::Plaintext,
-            &openbao::secrets::transit::TransitDataKeyRequest {
+            openbao_sdk::secrets::transit::TransitDataKeyType::Plaintext,
+            &openbao_sdk::secrets::transit::TransitDataKeyRequest {
                 associated_data: Some(test_secret(&["associated", "-secret"])),
-                ..openbao::secrets::transit::TransitDataKeyRequest::default()
+                ..openbao_sdk::secrets::transit::TransitDataKeyRequest::default()
             },
         )
         .await;
@@ -416,7 +416,7 @@ async fn versioned_request_fields_fail_before_secret_transport() {
         .sys()
         .write_policy(
             "service",
-            &openbao::sys::PolicyWriteRequest::new("path \"secret/data\" {}").with_ttl("1h"),
+            &openbao_sdk::sys::PolicyWriteRequest::new("path \"secret/data\" {}").with_ttl("1h"),
         )
         .await;
     let policy_error = match policy_result {
@@ -437,9 +437,9 @@ async fn versioned_request_fields_fail_before_secret_transport() {
         .unwrap_or_else(|error| panic!("{error}"))
         .write_role(
             "service",
-            &openbao::secrets::pki::PkiRole {
+            &openbao_sdk::secrets::pki::PkiRole {
                 allowed_ip_sans_cidr: vec!["10.0.0.0/8".to_owned()],
-                ..openbao::secrets::pki::PkiRole::default()
+                ..openbao_sdk::secrets::pki::PkiRole::default()
             },
         )
         .await;
@@ -503,9 +503,9 @@ async fn sys_monitor_stream_uses_documented_query_and_bounded_frames() {
     )
     .unwrap_or_else(|error| panic!("{error}"))
     .with_token(SecretString::from("test-token"));
-    let options = openbao::sys::MonitorOptions::default()
-        .with_log_level(openbao::sys::MonitorLogLevel::Warn)
-        .with_log_format(openbao::sys::MonitorLogFormat::Json)
+    let options = openbao_sdk::sys::MonitorOptions::default()
+        .with_log_level(openbao_sdk::sys::MonitorLogLevel::Warn)
+        .with_log_format(openbao_sdk::sys::MonitorLogFormat::Json)
         .with_max_frame_bytes(32)
         .unwrap_or_else(|error| panic!("{error}"));
     let mut stream = client
@@ -619,7 +619,7 @@ async fn unstable_internal_system_helpers_are_gated_and_typed() {
             .with_json_bytes(|bytes| bytes.starts_with(b"{"))
     );
     let router = sys
-        .internal_router_inspection(openbao::sys::InternalRouterTarget::Root)
+        .internal_router_inspection(openbao_sdk::sys::InternalRouterTarget::Root)
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(router.root.len(), 1);
@@ -808,7 +808,7 @@ async fn versioned_system_extensions_use_documented_paths() {
     );
     sys.write_policy(
         "app",
-        &openbao::sys::PolicyWriteRequest::new("path \"secret/*\" {}"),
+        &openbao_sdk::sys::PolicyWriteRequest::new("path \"secret/*\" {}"),
     )
     .await
     .unwrap_or_else(|error| panic!("{error}"));
@@ -906,7 +906,7 @@ async fn versioned_operator_rotation_extensions_use_documented_paths() {
     .unwrap_or_else(|error| panic!("{error}"))
     .with_token(SecretString::from("test-token"));
     let sys = client.sys();
-    let update = openbao::sys::OperatorKeyShareUpdateRequest::new(
+    let update = openbao_sdk::sys::OperatorKeyShareUpdateRequest::new(
         SecretString::from("key-share"),
         test_operation_id(),
     );
@@ -950,7 +950,7 @@ async fn versioned_operator_rotation_extensions_use_documented_paths() {
     sys.operator_write_keyring_rotation_config(&keyring)
         .await
         .unwrap_or_else(|error| panic!("{error}"));
-    let target = openbao::sys::OperatorRotateTarget::Root;
+    let target = openbao_sdk::sys::OperatorRotateTarget::Root;
     sys.operator_rotate_backup(target)
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -978,7 +978,7 @@ struct NumericSecretData {
 #[cfg(feature = "operator-ops")]
 #[tokio::test]
 async fn modern_operator_rotation_requires_data_envelopes_for_both_targets() {
-    use openbao::sys::{
+    use openbao_sdk::sys::{
         OperatorKeyShareUpdateRequest, OperatorKeySharesRequest, OperatorRotateTarget,
     };
     for target in [OperatorRotateTarget::Root, OperatorRotateTarget::Recovery] {
@@ -1085,7 +1085,7 @@ async fn operator_rotation_backup_preserves_groups_without_silent_truncation() {
     .unwrap_or_else(|e| panic!("{e}"))
     .with_token(SecretString::from("fixture-token"));
     let sys = client.sys();
-    let target = openbao::sys::OperatorRotateTarget::Recovery;
+    let target = openbao_sdk::sys::OperatorRotateTarget::Recovery;
     let backup = sys
         .operator_rotate_backup_grouped(target)
         .await
@@ -1104,7 +1104,7 @@ async fn operator_rotation_backup_preserves_groups_without_silent_truncation() {
 #[cfg(feature = "operator-ops")]
 #[test]
 fn operator_rotation_backup_groups_are_bounded_and_duplicate_rejecting() {
-    use openbao::sys::OperatorRotationBackup;
+    use openbao_sdk::sys::OperatorRotationBackup;
     for invalid in [
         r#"{"keys":{"recipient":"not-a-list"}}"#,
         r#"{"keys":{"recipient":null}}"#,
@@ -1114,7 +1114,7 @@ fn operator_rotation_backup_groups_are_bounded_and_duplicate_rejecting() {
         let invalid = invalid.replace("recipient", "0123456789abcdef0123456789abcdef01234567");
         assert!(serde_json::from_str::<OperatorRotationBackup>(&invalid).is_err());
     }
-    let values = vec!["aa"; openbao::MAX_RESPONSE_STRINGS + 1];
+    let values = vec!["aa"; openbao_sdk::MAX_RESPONSE_STRINGS + 1];
     let oversized =
         serde_json::json!({"keys": {"0123456789abcdef0123456789abcdef01234567": values}});
     assert!(serde_json::from_value::<OperatorRotationBackup>(oversized).is_err());
@@ -1123,7 +1123,7 @@ fn operator_rotation_backup_groups_are_bounded_and_duplicate_rejecting() {
 #[cfg(feature = "operator-ops")]
 #[test]
 fn rotation_backup_aggregate_limits_and_encodings() {
-    use openbao::sys::OperatorRotationBackup;
+    use openbao_sdk::sys::OperatorRotationBackup;
     let fingerprint = "0123456789abcdef0123456789abcdef01234567";
     for (field, share) in [("keys", "aa"), ("keys_base64", "qg==")] {
         let decode = |groups: serde_json::Value| {
@@ -1209,7 +1209,7 @@ fn rotation_backup_aggregate_limits_and_encodings() {
 #[cfg(feature = "operator-ops")]
 #[test]
 fn rotation_backup_requires_matching_representations() {
-    use openbao::sys::OperatorRotationBackup;
+    use openbao_sdk::sys::OperatorRotationBackup;
     let fp = "0123456789abcdef0123456789abcdef01234567";
     let other = "1123456789abcdef0123456789abcdef01234567";
     let decode = |value| serde_json::from_value::<OperatorRotationBackup>(value);
@@ -1246,7 +1246,7 @@ struct WrappedData {
     value: String,
 }
 
-fn allow_mock_http(config: OpenBaoConfig) -> openbao::Result<OpenBaoConfig> {
+fn allow_mock_http(config: OpenBaoConfig) -> openbao_sdk::Result<OpenBaoConfig> {
     config.allow_sensitive_local_http_for_tests()
 }
 
@@ -1354,7 +1354,7 @@ async fn exact_compatibility_probe_is_public_sanitized_and_cached() {
     assert_eq!(first.detected_version(), Some(OpenBaoVersion::new(2, 5, 5)));
     assert_eq!(
         first.requirement(),
-        Some(openbao::OpenBaoVersionRequirement::exact(
+        Some(openbao_sdk::OpenBaoVersionRequirement::exact(
             OpenBaoVersion::new(2, 5, 5)
         ))
     );
@@ -1386,7 +1386,11 @@ async fn compatibility_mismatch_fails_before_the_requested_operation() {
         .unwrap_or_else(|error| panic!("{error}"));
     let client = Client::from_config(config).unwrap_or_else(|error| panic!("{error}"));
     let result = client
-        .request_json::<openbao::sys::Health, openbao::Empty>(Method::GET, "sys/health", None)
+        .request_json::<openbao_sdk::sys::Health, openbao_sdk::Empty>(
+            Method::GET,
+            "sys/health",
+            None,
+        )
         .await;
     let error = match result {
         Ok(_) => panic!("mismatched exact version unexpectedly sent the operation"),
@@ -1431,7 +1435,7 @@ async fn strict_auth_routing_rejects_oidc_poll_before_openbao_2_1() {
     let result = client
         .jwt()
         .unwrap_or_else(|error| panic!("{error}"))
-        .oidc_poll(&openbao::auth::jwt::OidcPollRequest::new("state"))
+        .oidc_poll(&openbao_sdk::auth::jwt::OidcPollRequest::new("state"))
         .await;
     assert!(matches!(
         result,
@@ -1502,7 +1506,7 @@ async fn strict_secret_routing_rejects_newer_kv_and_transit_capabilities_locally
         .unwrap_or_else(|error| panic!("{error}"))
         .generate_csr(
             "signing",
-            &openbao::secrets::transit::TransitCsrRequest {
+            &openbao_sdk::secrets::transit::TransitCsrRequest {
                 version: None,
                 csr: None,
             },
@@ -1533,7 +1537,7 @@ async fn strict_pki_routing_rejects_newer_capabilities_locally() {
         .unwrap_or_else(|error| panic!("{error}"))
         .write_cel_role(
             "web",
-            &openbao::secrets::pki::PkiCelRoleRequest {
+            &openbao_sdk::secrets::pki::PkiCelRoleRequest {
                 expression: Some("subject.common_name == 'web'".to_owned()),
                 description: None,
             },
@@ -1920,7 +1924,7 @@ async fn acknowledged_newer_server_cannot_restore_externalized_builtin_routes() 
             })
             .unwrap_or_else(|error| panic!("{error}"));
         let config = if selected {
-            use openbao::plugin::{ExternalPluginKind as Kind, ExternalPluginSelection};
+            use openbao_sdk::plugin::{ExternalPluginKind as Kind, ExternalPluginSelection};
             let (kind, mount) = match engine {
                 "ldap-secret" => (Kind::LdapSecrets, "ldap"),
                 "ldap-auth" => (Kind::LdapAuth, "ldap"),
@@ -1985,7 +1989,7 @@ async fn acknowledged_newer_server_cannot_restore_externalized_builtin_routes() 
 
 #[tokio::test]
 async fn reviewed_external_ldap_exact_pairs_use_the_selected_custom_mount() {
-    use openbao::plugin::{ExternalPluginKind, ExternalPluginSelection};
+    use openbao_sdk::plugin::{ExternalPluginKind, ExternalPluginSelection};
     for version in [OpenBaoVersion::new(2, 7, 0), OpenBaoVersion::new(2, 7, 1)] {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|error| panic!("{error}"));
         let address = listener
@@ -2053,7 +2057,7 @@ async fn reviewed_external_ldap_exact_pairs_use_the_selected_custom_mount() {
 
 #[tokio::test]
 async fn reviewed_external_kerberos_exact_pairs_use_the_selected_custom_mount() {
-    use openbao::plugin::{ExternalPluginKind, ExternalPluginSelection};
+    use openbao_sdk::plugin::{ExternalPluginKind, ExternalPluginSelection};
     for version in [OpenBaoVersion::new(2, 7, 0), OpenBaoVersion::new(2, 7, 1)] {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|error| panic!("{error}"));
         let address = listener
@@ -2121,7 +2125,7 @@ async fn reviewed_external_kerberos_exact_pairs_use_the_selected_custom_mount() 
 
 #[tokio::test]
 async fn reviewed_external_radius_exact_pairs_use_the_selected_custom_mount() {
-    use openbao::plugin::{ExternalPluginKind, ExternalPluginSelection};
+    use openbao_sdk::plugin::{ExternalPluginKind, ExternalPluginSelection};
     for version in [OpenBaoVersion::new(2, 7, 0), OpenBaoVersion::new(2, 7, 1)] {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|error| panic!("{error}"));
         let address = listener
@@ -2188,7 +2192,7 @@ async fn reviewed_external_radius_exact_pairs_use_the_selected_custom_mount() {
 
 #[tokio::test]
 async fn declared_external_plugin_cannot_use_assumed_builtin_profile_or_custom_mount() {
-    use openbao::plugin::{ExternalPluginKind as Kind, ExternalPluginSelection};
+    use openbao_sdk::plugin::{ExternalPluginKind as Kind, ExternalPluginSelection};
     for version in [OpenBaoVersion::new(2, 6, 4), OpenBaoVersion::new(2, 7, 0)] {
         for mount in ["ldap", "custom/ldap"] {
             let listener =
@@ -2244,7 +2248,7 @@ async fn declared_external_plugin_cannot_use_assumed_builtin_profile_or_custom_m
 
 #[tokio::test]
 async fn control_group_operations_reject_active_and_unselected_profiles() {
-    use openbao::sys::control_groups::ControlGroupAccessor;
+    use openbao_sdk::sys::control_groups::ControlGroupAccessor;
     let listener = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|_| panic!("bind failed"));
     let address = listener
         .local_addr()
@@ -2254,7 +2258,7 @@ async fn control_group_operations_reject_active_and_unselected_profiles() {
         .unwrap_or_else(|_| panic!("nonblocking failed"));
     let accessor = ControlGroupAccessor::new(test_secret(&["fixture-", "approval-accessor"]))
         .unwrap_or_else(|_| panic!("accessor rejected"));
-    for version in openbao::openbao_profile_versions()
+    for version in openbao_sdk::openbao_profile_versions()
         .iter()
         .copied()
         .map(Some)
@@ -2295,8 +2299,8 @@ async fn control_group_operations_reject_active_and_unselected_profiles() {
     );
 }
 
-fn control_group_policy() -> openbao::policy::ControlGroupPolicyWriteRequest {
-    use openbao::policy::{
+fn control_group_policy() -> openbao_sdk::policy::ControlGroupPolicyWriteRequest {
+    use openbao_sdk::policy::{
         AclCapability, AclPolicyBuilder, ControlGroupFactor, ControlGroupRequirement,
     };
     let factor = ControlGroupFactor::new("approval", ["operators"], 1)
@@ -2314,7 +2318,7 @@ fn control_group_policy() -> openbao::policy::ControlGroupPolicyWriteRequest {
 
 #[tokio::test]
 async fn control_group_operations_cannot_use_newer_server_fallback() {
-    use openbao::sys::control_groups::ControlGroupAccessor;
+    use openbao_sdk::sys::control_groups::ControlGroupAccessor;
     let listener = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|_| panic!("bind failed"));
     let address = listener
         .local_addr()
@@ -2385,9 +2389,9 @@ async fn control_group_operations_cannot_use_newer_server_fallback() {
 #[tokio::test]
 #[cfg(feature = "operator-ops")]
 async fn external_key_administration_rejects_every_active_profile_before_transport() {
-    use openbao::{ListPageOptions, sys::external_keys::*};
+    use openbao_sdk::{ListPageOptions, sys::external_keys::*};
     use sanitization::SecretVec;
-    fn rejected<T>(result: openbao::Result<T>, expected: OpenBaoVersion) {
+    fn rejected<T>(result: openbao_sdk::Result<T>, expected: OpenBaoVersion) {
         assert!(
             matches!(result, Err(Error::UnsupportedOpenBaoCapability { endpoint: "sys.external-keys", version }) if version == expected)
         );
@@ -2416,7 +2420,7 @@ async fn external_key_administration_rejects_every_active_profile_before_transpo
     let ack = ExternalKeyCustomOptionsAcknowledgement::acknowledge_unvalidated_provider;
     let config_patch = ExternalKeyConfigPatch::new(options(), ack());
     let key_patch = ExternalKeyKeyPatch::new(options(), ack());
-    for version in openbao::openbao_profile_versions().iter().copied() {
+    for version in openbao_sdk::openbao_profile_versions().iter().copied() {
         if version >= OpenBaoVersion::new(2, 7, 0) {
             assert!(OpenBaoCompatibilityPolicy::assume(version).is_ok());
             continue;
@@ -2492,8 +2496,8 @@ async fn external_key_administration_rejects_every_active_profile_before_transpo
 
 #[cfg(feature = "transit")]
 async fn assert_transit_27_rejected(client: &Client<Authenticated>, expected: OpenBaoVersion) {
-    use openbao::secrets::transit::*;
-    fn rejected<T>(result: openbao::Result<T>, expected: OpenBaoVersion) {
+    use openbao_sdk::secrets::transit::*;
+    fn rejected<T>(result: openbao_sdk::Result<T>, expected: OpenBaoVersion) {
         assert!(
             matches!(result, Err(Error::UnsupportedOpenBaoCapability { endpoint: "transit.2.7", version }) if version == expected)
         );
@@ -2577,7 +2581,7 @@ async fn transit_27_rejects_every_active_and_unselected_profile_before_transport
     listener
         .set_nonblocking(true)
         .unwrap_or_else(|error| panic!("{error}"));
-    for selected in openbao::openbao_profile_versions()
+    for selected in openbao_sdk::openbao_profile_versions()
         .iter()
         .copied()
         .map(Some)
@@ -2661,7 +2665,7 @@ async fn transit_27_cannot_use_a_newer_server_fallback() {
 #[tokio::test]
 #[cfg(feature = "transit")]
 async fn transit_detailed_read_preserves_existing_profile_and_has_no_get_body() {
-    use openbao::secrets::transit::TransitKeyVersionDetails;
+    use openbao_sdk::secrets::transit::TransitKeyVersionDetails;
     let listener = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|error| panic!("{error}"));
     let address = listener
         .local_addr()
@@ -2707,8 +2711,8 @@ async fn transit_detailed_read_preserves_existing_profile_and_has_no_get_body() 
 
 #[cfg(feature = "pki")]
 async fn assert_pki_mldsa_rejected(client: &Client<Authenticated>, expected: OpenBaoVersion) {
-    use openbao::secrets::pki::*;
-    fn rejected<T>(result: openbao::Result<T>, expected: OpenBaoVersion) {
+    use openbao_sdk::secrets::pki::*;
+    fn rejected<T>(result: openbao_sdk::Result<T>, expected: OpenBaoVersion) {
         assert!(matches!(result, Err(Error::UnsupportedOpenBaoRequestField {
             endpoint: "pki.key", field: "key_type=mldsa", version
         }) if version == expected));
@@ -2786,13 +2790,13 @@ async fn assert_pki_mldsa_rejected(client: &Client<Authenticated>, expected: Ope
 
 #[cfg(feature = "pki")]
 async fn assert_pki_kms_rejected(client: &Client<Authenticated>, expected: OpenBaoVersion) {
-    use openbao::secrets::pki::*;
-    fn rejected<T>(result: openbao::Result<T>, expected: OpenBaoVersion) {
+    use openbao_sdk::secrets::pki::*;
+    fn rejected<T>(result: openbao_sdk::Result<T>, expected: OpenBaoVersion) {
         assert!(matches!(result, Err(Error::UnsupportedOpenBaoRequestField {
             endpoint: "pki.generation", field: "external_key_ref", version,
         }) if version == expected));
     }
-    fn invalid<T>(result: openbao::Result<T>) {
+    fn invalid<T>(result: openbao_sdk::Result<T>) {
         assert!(matches!(result, Err(Error::InvalidParameter(_))));
     }
     let pki = client
@@ -2875,8 +2879,8 @@ async fn assert_pki_signing_options_rejected(
     client: &Client<Authenticated>,
     expected: OpenBaoVersion,
 ) {
-    use openbao::secrets::pki::*;
-    fn rejected<T>(result: openbao::Result<T>, expected: OpenBaoVersion) {
+    use openbao_sdk::secrets::pki::*;
+    fn rejected<T>(result: openbao_sdk::Result<T>, expected: OpenBaoVersion) {
         assert!(matches!(result, Err(Error::UnsupportedOpenBaoRequestField {
             endpoint: "pki.signing", field: "signing_options", version,
         }) if version == expected));
@@ -2963,8 +2967,8 @@ async fn assert_pki_authority_options_rejected(
     client: &Client<Authenticated>,
     expected: OpenBaoVersion,
 ) {
-    use openbao::secrets::pki::*;
-    fn rejected<T>(result: openbao::Result<T>, expected: OpenBaoVersion) {
+    use openbao_sdk::secrets::pki::*;
+    fn rejected<T>(result: openbao_sdk::Result<T>, expected: OpenBaoVersion) {
         assert!(matches!(result, Err(Error::UnsupportedOpenBaoRequestField {
             endpoint: "pki.signing", field: "signing_options", version,
         }) if version == expected));
@@ -3092,14 +3096,14 @@ async fn assert_pki_authority_options_rejected(
 #[tokio::test]
 #[cfg(feature = "pki")]
 async fn pki_authority_conflicts_fail_before_health_probe() {
-    use openbao::secrets::pki::*;
-    fn invalid<T>(result: openbao::Result<T>) {
+    use openbao_sdk::secrets::pki::*;
+    fn invalid<T>(result: openbao_sdk::Result<T>) {
         assert!(matches!(
             result,
             Err(Error::InvalidParameter(_) | Error::InvalidPath(_))
         ));
     }
-    fn bundle_rejected<T>(result: openbao::Result<T>) {
+    fn bundle_rejected<T>(result: openbao_sdk::Result<T>) {
         assert!(
             matches!(result, Err(Error::InvalidParameter(message)) if message.contains("pem_bundle"))
         );
@@ -3309,8 +3313,8 @@ async fn pki_authority_conflicts_fail_before_health_probe() {
 #[tokio::test]
 #[cfg(feature = "pki")]
 async fn pki_signing_options_reject_invalid_paths_without_health_probe() {
-    use openbao::secrets::pki::*;
-    fn invalid<T>(result: openbao::Result<T>) {
+    use openbao_sdk::secrets::pki::*;
+    fn invalid<T>(result: openbao_sdk::Result<T>) {
         assert!(matches!(result, Err(Error::InvalidPath(_))));
     }
     let listener = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|_| panic!("bind failed"));
@@ -3435,7 +3439,7 @@ async fn pki_27_generation_rejects_every_active_and_unselected_profile_before_tr
     listener
         .set_nonblocking(true)
         .unwrap_or_else(|error| panic!("{error}"));
-    for selected in openbao::openbao_profile_versions()
+    for selected in openbao_sdk::openbao_profile_versions()
         .iter()
         .copied()
         .map(Some)
@@ -3524,7 +3528,7 @@ async fn pki_27_generation_cannot_use_a_newer_server_fallback() {
 #[tokio::test]
 #[cfg(feature = "operator-ops")]
 async fn external_key_administration_cannot_use_a_newer_server_fallback() {
-    use openbao::sys::external_keys::*;
+    use openbao_sdk::sys::external_keys::*;
     let listener = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|error| panic!("{error}"));
     let address = listener
         .local_addr()
@@ -3899,11 +3903,11 @@ async fn explicit_retry_policy_retries_temporary_api_errors() {
         .without_jitter();
     let mut delays = Vec::new();
 
-    let health: openbao::sys::Health = client
+    let health: openbao_sdk::sys::Health = client
         .request_json_with_retry(
             RetryableMethod::Get,
             "sys/health",
-            Option::<&openbao::Empty>::None,
+            Option::<&openbao_sdk::Empty>::None,
             policy,
             |delay| {
                 delays.push(delay);
@@ -3953,7 +3957,7 @@ async fn explicit_retry_policy_does_not_retry_non_temporary_api_errors() {
     let mut delay_count = 0;
 
     let error = match client
-        .request_json_with_retry::<openbao::sys::Health, openbao::Empty, _, _>(
+        .request_json_with_retry::<openbao_sdk::sys::Health, openbao_sdk::Empty, _, _>(
             RetryableMethod::Get,
             "sys/health",
             None,
@@ -4076,21 +4080,25 @@ async fn raw_byte_request_sends_custom_protocol_headers() {
 
     let response = client
         .request_bytes_headers_accepting(
-            openbao::Method::POST,
+            openbao_sdk::Method::POST,
             "pki/ocsp",
             &[],
             &[
                 (
-                    openbao::reqwest::header::ACCEPT,
-                    openbao::reqwest::header::HeaderValue::from_static("application/ocsp-response"),
+                    openbao_sdk::reqwest::header::ACCEPT,
+                    openbao_sdk::reqwest::header::HeaderValue::from_static(
+                        "application/ocsp-response",
+                    ),
                 ),
                 (
-                    openbao::reqwest::header::CONTENT_TYPE,
-                    openbao::reqwest::header::HeaderValue::from_static("application/ocsp-request"),
+                    openbao_sdk::reqwest::header::CONTENT_TYPE,
+                    openbao_sdk::reqwest::header::HeaderValue::from_static(
+                        "application/ocsp-request",
+                    ),
                 ),
             ],
             Some(b"ocsp-request-der"),
-            &[openbao::StatusCode::OK],
+            &[openbao_sdk::StatusCode::OK],
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -4151,7 +4159,7 @@ async fn pki_public_distribution_and_ocsp_are_unauthenticated_and_bounded() {
         .await
         .unwrap_or_else(|error| panic!("{error}"))
         .with_secret(|value| assert_eq!(value, b"ca-der"));
-    pki.issuer_certificate("root", openbao::secrets::pki::PkiPublicFormat::Pem)
+    pki.issuer_certificate("root", openbao_sdk::secrets::pki::PkiPublicFormat::Pem)
         .await
         .unwrap_or_else(|error| panic!("{error}"))
         .with_secret(|value| assert_eq!(value, b"issuer-pem"));
@@ -4253,14 +4261,14 @@ async fn raw_byte_request_rejects_unexpected_content_type_when_accept_is_set() {
 
     let error = match client
         .request_bytes_accepting(
-            openbao::Method::GET,
+            openbao_sdk::Method::GET,
             "sys/storage/raft/snapshot",
             &[],
-            Some(openbao::reqwest::header::HeaderValue::from_static(
+            Some(openbao_sdk::reqwest::header::HeaderValue::from_static(
                 "application/octet-stream",
             )),
             None,
-            &[openbao::StatusCode::OK],
+            &[openbao_sdk::StatusCode::OK],
         )
         .await
     {
@@ -4733,7 +4741,7 @@ async fn sys_enable_mount_sends_documented_path() {
         .unwrap_or_else(|error| panic!("{error}"))
         .with_token(SecretString::from("test-token"));
 
-    let request = openbao::sys::MountEnableRequest::kv2();
+    let request = openbao_sdk::sys::MountEnableRequest::kv2();
     client
         .sys()
         .enable_mount("secret", &request)
@@ -5128,9 +5136,9 @@ async fn sys_tool_helpers_use_documented_paths_and_redact_outputs() {
     let random = client
         .sys()
         .random(
-            &openbao::sys::SysRandomRequest::new()
+            &openbao_sdk::sys::SysRandomRequest::new()
                 .with_bytes(32)
-                .with_format(openbao::sys::SysToolsOutputFormat::Base64),
+                .with_format(openbao_sdk::sys::SysToolsOutputFormat::Base64),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -5142,10 +5150,10 @@ async fn sys_tool_helpers_use_documented_paths_and_redact_outputs() {
     let random = client
         .sys()
         .random_from_source(
-            openbao::sys::SysRandomSource::All,
-            &openbao::sys::SysRandomRequest::new()
+            openbao_sdk::sys::SysRandomSource::All,
+            &openbao_sdk::sys::SysRandomRequest::new()
                 .with_bytes(64)
-                .with_format(openbao::sys::SysToolsOutputFormat::Hex),
+                .with_format(openbao_sdk::sys::SysToolsOutputFormat::Hex),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -5154,9 +5162,11 @@ async fn sys_tool_helpers_use_documented_paths_and_redact_outputs() {
     let hash = client
         .sys()
         .hash(
-            openbao::sys::SysHashAlgorithm::Sha2_256,
-            &openbao::sys::SysHashRequest::from_base64_input(test_secret(&["cGF5", "bG9hZA=="]))
-                .with_format(openbao::sys::SysToolsOutputFormat::Base64),
+            openbao_sdk::sys::SysHashAlgorithm::Sha2_256,
+            &openbao_sdk::sys::SysHashRequest::from_base64_input(test_secret(&[
+                "cGF5", "bG9hZA==",
+            ]))
+            .with_format(openbao_sdk::sys::SysToolsOutputFormat::Base64),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -5375,7 +5385,7 @@ async fn token_orphan_and_accessor_renew_use_documented_paths() {
     let orphan = client
         .token()
         .create_orphan(
-            &openbao::auth::token::TokenCreateRequest {
+            &openbao_sdk::auth::token::TokenCreateRequest {
                 renewable: Some(true),
                 id: Some(SecretString::from("custom-token-id")),
                 entity_alias: Some("service-alias".to_owned()),
@@ -5474,12 +5484,12 @@ async fn sys_logger_helpers_use_documented_paths() {
 
     client
         .sys()
-        .set_logger_levels(openbao::sys::LoggerLevel::Debug)
+        .set_logger_levels(openbao_sdk::sys::LoggerLevel::Debug)
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     client
         .sys()
-        .set_logger_level("core", openbao::sys::LoggerLevel::Warn)
+        .set_logger_level("core", openbao_sdk::sys::LoggerLevel::Warn)
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     client
@@ -5595,7 +5605,7 @@ async fn sys_cors_config_lifecycle_uses_documented_paths() {
     client
         .sys()
         .write_cors_config(
-            &openbao::sys::CorsConfigRequest::new(["https://app.example.com"])
+            &openbao_sdk::sys::CorsConfigRequest::new(["https://app.example.com"])
                 .with_allowed_header("X-Custom-Header"),
         )
         .await
@@ -5695,7 +5705,7 @@ async fn sys_namespace_lifecycle_uses_documented_paths() {
         .sys()
         .create_namespace(
             "team/app",
-            &openbao::sys::NamespaceRequest::new().with_metadata("owner", "platform"),
+            &openbao_sdk::sys::NamespaceRequest::new().with_metadata("owner", "platform"),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -5712,7 +5722,7 @@ async fn sys_namespace_lifecycle_uses_documented_paths() {
         .sys()
         .patch_namespace(
             "team/app",
-            &openbao::sys::NamespaceRequest::new().with_metadata("env", "dev"),
+            &openbao_sdk::sys::NamespaceRequest::new().with_metadata("env", "dev"),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -5750,7 +5760,7 @@ async fn sealable_namespace_operations_reject_pre_2_6_profiles_before_transport(
         .sys()
         .create_sealable_namespace(
             "team/app",
-            &openbao::sys::SealableNamespaceRequest::new(3, 2)
+            &openbao_sdk::sys::SealableNamespaceRequest::new(3, 2)
                 .unwrap_or_else(|error| panic!("{error}")),
         )
         .await;
@@ -5785,7 +5795,10 @@ async fn sealable_namespace_operations_reject_pre_2_6_profiles_before_transport(
     assert!(matches!(
         client
             .sys()
-            .delete_sealed_namespace("team/app", openbao::sys::SealedNamespaceDeletion::confirm(),)
+            .delete_sealed_namespace(
+                "team/app",
+                openbao_sdk::sys::SealedNamespaceDeletion::confirm(),
+            )
             .await,
         Err(Error::UnsupportedOpenBaoCapability { .. })
     ));
@@ -5805,11 +5818,11 @@ async fn workflow_operations_reject_pre_2_6_profiles_before_transport() {
         .unwrap_or_else(|error| panic!("{error}"))
         .try_with_token(SecretString::from("workflow-operator-token"))
         .unwrap_or_else(|error| panic!("{error}"));
-    let input = openbao::sys::WorkflowData::from_serializable(&serde_json::json!({
+    let input = openbao_sdk::sys::WorkflowData::from_serializable(&serde_json::json!({
         "credential": "workflow-input-secret"
     }))
     .unwrap_or_else(|error| panic!("{error}"));
-    let write = openbao::sys::WorkflowWriteRequest::new(SecretString::from(
+    let write = openbao_sdk::sys::WorkflowWriteRequest::new(SecretString::from(
         "flow \"read\" { request \"health\" { operation = \"read\" path = \"sys/health\" } }",
     ))
     .unwrap_or_else(|error| panic!("{error}"));
@@ -5821,7 +5834,7 @@ async fn workflow_operations_reject_pre_2_6_profiles_before_transport() {
     assert!(matches!(
         client
             .sys()
-            .scan_workflows(&openbao::ListPageOptions::new())
+            .scan_workflows(&openbao_sdk::ListPageOptions::new())
             .await,
         Err(Error::UnsupportedOpenBaoCapability { .. })
     ));
@@ -5859,13 +5872,13 @@ async fn workflow_operations_reject_pre_2_6_profiles_before_transport() {
 }
 
 async fn assert_latest_plugin_rejected(client: &Client<Authenticated>) {
-    let config = openbao::sys::MountConfig {
+    let config = openbao_sdk::sys::MountConfig {
         plugin_version: Some("latest".into()),
         ..Default::default()
     };
-    let mut mount = openbao::sys::MountEnableRequest::new("kv");
+    let mut mount = openbao_sdk::sys::MountEnableRequest::new("kv");
     mount.config = Some(config.clone());
-    let mut auth = openbao::sys::AuthEnableRequest::new("userpass");
+    let mut auth = openbao_sdk::sys::AuthEnableRequest::new("userpass");
     auth.config = Some(config.clone());
     tokio::time::timeout(Duration::from_secs(2), async {
         assert!(matches!(
@@ -5940,13 +5953,13 @@ async fn latest_plugin_guard_preserves_explicit_and_omitted_versions() {
         .and_then(|client| client.try_with_token(test_secret(&["fixture-", "client-token"])))
         .unwrap_or_else(|_| panic!("client failed"));
     for version in [None, Some("v1.2.3")] {
-        let config = openbao::sys::MountConfig {
+        let config = openbao_sdk::sys::MountConfig {
             plugin_version: version.map(str::to_owned),
             ..Default::default()
         };
-        let mut mount = openbao::sys::MountEnableRequest::new("kv");
+        let mut mount = openbao_sdk::sys::MountEnableRequest::new("kv");
         mount.config = Some(config.clone());
-        let mut auth = openbao::sys::AuthEnableRequest::new("userpass");
+        let mut auth = openbao_sdk::sys::AuthEnableRequest::new("userpass");
         auth.config = Some(config.clone());
         assert!(
             client
@@ -5988,7 +6001,7 @@ async fn latest_plugin_rejects_historical_assumed_profiles_without_io() {
     let address = listener
         .local_addr()
         .unwrap_or_else(|_| panic!("address failed"));
-    for version in openbao::compatibility::openbao_profile_versions() {
+    for version in openbao_sdk::compatibility::openbao_profile_versions() {
         let policy = OpenBaoCompatibilityPolicy::assume(*version)
             .unwrap_or_else(|_| panic!("policy failed"));
         let config = OpenBaoConfig::new(format!("http://{address}"))
@@ -6070,7 +6083,7 @@ async fn assert_workflow_cas_rejected(client: &Client<Authenticated>) {
         (Some(1), false),
         (None, true),
     ] {
-        let mut request = openbao::sys::WorkflowWriteRequest::new(test_secret(&[
+        let mut request = openbao_sdk::sys::WorkflowWriteRequest::new(test_secret(&[
             "fixture-",
             "workflow-definition",
         ]))
@@ -6097,7 +6110,7 @@ async fn workflow_cas_rejects_every_historical_assumed_profile_without_io() {
     let address = listener
         .local_addr()
         .unwrap_or_else(|_| panic!("address failed"));
-    for version in openbao::compatibility::openbao_profile_versions() {
+    for version in openbao_sdk::compatibility::openbao_profile_versions() {
         let policy = OpenBaoCompatibilityPolicy::assume(*version)
             .unwrap_or_else(|_| panic!("policy failed"));
         let config = OpenBaoConfig::new(format!("http://{address}"))
@@ -6199,10 +6212,12 @@ async fn workflow_cas_rejects_unknown_27_patch_before_write() {
     let client = Client::from_config(config)
         .and_then(|client| client.try_with_token(test_secret(&["fixture-", "client-token"])))
         .unwrap_or_else(|_| panic!("client failed"));
-    let request =
-        openbao::sys::WorkflowWriteRequest::new(test_secret(&["fixture-", "workflow-definition"]))
-            .and_then(|request| request.with_cas(-1))
-            .unwrap_or_else(|_| panic!("request failed"));
+    let request = openbao_sdk::sys::WorkflowWriteRequest::new(test_secret(&[
+        "fixture-",
+        "workflow-definition",
+    ]))
+    .and_then(|request| request.with_cas(-1))
+    .unwrap_or_else(|_| panic!("request failed"));
     let result = tokio::time::timeout(
         Duration::from_secs(2),
         client.sys().write_workflow("fixture-cas", &request),
@@ -6241,7 +6256,7 @@ async fn authentication_2_6_contracts_reject_old_profiles_before_transport() {
     let jwt_admin = client.jwt_admin().unwrap_or_else(|error| panic!("{error}"));
     assert!(matches!(
         jwt_admin
-            .configure(&openbao::auth::jwt::JwtConfig::kubernetes_provider())
+            .configure(&openbao_sdk::auth::jwt::JwtConfig::kubernetes_provider())
             .await,
         Err(Error::UnsupportedOpenBaoRequestField {
             endpoint: "auth.jwt.config",
@@ -6250,10 +6265,10 @@ async fn authentication_2_6_contracts_reject_old_profiles_before_transport() {
         }) if rejected == version
     ));
 
-    let program =
-        openbao::auth::jwt::JwtCelProgram::new("false").unwrap_or_else(|error| panic!("{error}"));
-    let role = openbao::auth::jwt::JwtCelRoleRequest::new(program).acknowledge_claim_validation(
-        openbao::auth::jwt::JwtCelClaimValidationAcknowledgement::all_authorization_claims_are_constrained_in_cel(),
+    let program = openbao_sdk::auth::jwt::JwtCelProgram::new("false")
+        .unwrap_or_else(|error| panic!("{error}"));
+    let role = openbao_sdk::auth::jwt::JwtCelRoleRequest::new(program).acknowledge_claim_validation(
+        openbao_sdk::auth::jwt::JwtCelClaimValidationAcknowledgement::all_authorization_claims_are_constrained_in_cel(),
     );
     assert!(matches!(
         jwt_admin.write_cel_role("service", &role).await,
@@ -6268,12 +6283,11 @@ async fn authentication_2_6_contracts_reject_old_profiles_before_transport() {
         Err(Error::UnsupportedOpenBaoCapability { .. })
     ));
 
-    let hash = openbao::auth::userpass::UserpassPasswordHash::bcrypt(SecretString::from(format!(
-        "$2b$10${}",
-        "A".repeat(53)
-    )))
+    let hash = openbao_sdk::auth::userpass::UserpassPasswordHash::bcrypt(SecretString::from(
+        format!("$2b$10${}", "A".repeat(53)),
+    ))
     .unwrap_or_else(|error| panic!("{error}"));
-    let hashed_user = openbao::auth::userpass::UserpassHashedUserRequest::new(hash.clone());
+    let hashed_user = openbao_sdk::auth::userpass::UserpassHashedUserRequest::new(hash.clone());
     let userpass = client
         .userpass_admin()
         .unwrap_or_else(|error| panic!("{error}"));
@@ -6294,7 +6308,7 @@ async fn authentication_2_6_contracts_reject_old_profiles_before_transport() {
         }) if rejected == version
     ));
 
-    let kerberos = openbao::auth::kerberos::KerberosConfig::new(
+    let kerberos = openbao_sdk::auth::kerberos::KerberosConfig::new(
         "openbao/service",
         SecretString::from("base64-keytab"),
     );
@@ -6314,12 +6328,12 @@ async fn authentication_2_6_contracts_reject_old_profiles_before_transport() {
 
 #[tokio::test]
 async fn jwt_cel_patch_requires_acknowledgement_and_a_fixed_profile() {
-    let patch = openbao::auth::jwt::JwtCelRolePatch {
+    let patch = openbao_sdk::auth::jwt::JwtCelRolePatch {
         message: Some("reviewed patch".to_owned()),
-        ..openbao::auth::jwt::JwtCelRolePatch::default()
+        ..openbao_sdk::auth::jwt::JwtCelRolePatch::default()
     };
     let acknowledgement =
-        openbao::auth::jwt::JwtCelClaimValidationAcknowledgement::all_authorization_claims_are_constrained_in_cel();
+        openbao_sdk::auth::jwt::JwtCelClaimValidationAcknowledgement::all_authorization_claims_are_constrained_in_cel();
 
     let vulnerable_policy = OpenBaoCompatibilityPolicy::assume(OpenBaoVersion::new(2, 6, 0))
         .unwrap_or_else(|error| panic!("{error}"));
@@ -6377,7 +6391,7 @@ async fn jwt_cel_patch_requires_acknowledgement_and_a_fixed_profile() {
     assert_eq!(role.bound_audiences, ["service"]);
     assert_eq!(
         role.clock_skew_leeway,
-        Some(openbao::auth::jwt::JwtLeeway::seconds(17))
+        Some(openbao_sdk::auth::jwt::JwtLeeway::seconds(17))
     );
     server.join().unwrap_or_else(|error| panic!("{error:?}"));
 
@@ -6393,7 +6407,7 @@ async fn jwt_cel_patch_requires_acknowledgement_and_a_fixed_profile() {
 #[cfg(feature = "identity-template-overrides-acknowledged")]
 #[tokio::test]
 async fn ssh_atomic_template_overrides_and_complete_readback() {
-    use openbao::secrets::ssh::{SshIdentityTemplateOverrides, SshRoleRequest};
+    use openbao_sdk::secrets::ssh::{SshIdentityTemplateOverrides, SshRoleRequest};
 
     for version in ["2.6.5", "2.7.2"] {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|e| panic!("{e}"));
@@ -6485,13 +6499,13 @@ async fn identity_template_overrides_reject_old_profiles_before_transport() {
         .and_then(|client| client.try_with_token(SecretString::from("template-operator-token")))
         .unwrap_or_else(|error| panic!("{error}"));
 
-    let acl = openbao::sys::AclIdentityTemplateOverrides::acknowledge_slashes();
+    let acl = openbao_sdk::sys::AclIdentityTemplateOverrides::acknowledge_slashes();
     assert!(matches!(
         client
             .sys()
             .write_policy_with_identity_template_overrides(
                 "templated",
-                &openbao::sys::PolicyWriteRequest::new("path \"secret/data/app\" {}"),
+                &openbao_sdk::sys::PolicyWriteRequest::new("path \"secret/data/app\" {}"),
                 acl,
             )
             .await,
@@ -6506,8 +6520,8 @@ async fn identity_template_overrides_reject_old_profiles_before_transport() {
     assert!(matches!(
         pki.write_role_with_identity_template_globs(
             "templated",
-            &openbao::secrets::pki::PkiRole::default(),
-            openbao::secrets::pki::PkiIdentityTemplateGlobOverride::acknowledge(),
+            &openbao_sdk::secrets::pki::PkiRole::default(),
+            openbao_sdk::secrets::pki::PkiIdentityTemplateGlobOverride::acknowledge(),
         )
         .await,
         Err(Error::UnsupportedOpenBaoRequestField {
@@ -6521,8 +6535,8 @@ async fn identity_template_overrides_reject_old_profiles_before_transport() {
     assert!(matches!(
         ssh.write_role_with_identity_template_commas(
             "templated",
-            &openbao::secrets::ssh::SshRoleRequest::ca("service"),
-            openbao::secrets::ssh::SshIdentityTemplateCommaOverride::acknowledge(),
+            &openbao_sdk::secrets::ssh::SshRoleRequest::ca("service"),
+            openbao_sdk::secrets::ssh::SshIdentityTemplateCommaOverride::acknowledge(),
         )
         .await,
         Err(Error::UnsupportedOpenBaoRequestField {
@@ -6549,14 +6563,14 @@ async fn identity_template_overrides_reject_old_profiles_before_transport() {
             .unwrap_or_else(|error| panic!("{error}"));
         let ssh = client.ssh("ssh").unwrap_or_else(|error| panic!("{error}"));
         for overrides in [
-            openbao::secrets::ssh::SshIdentityTemplateOverrides::acknowledge_commas(),
-            openbao::secrets::ssh::SshIdentityTemplateOverrides::acknowledge_wildcards(),
-            openbao::secrets::ssh::SshIdentityTemplateOverrides::acknowledge_both(),
+            openbao_sdk::secrets::ssh::SshIdentityTemplateOverrides::acknowledge_commas(),
+            openbao_sdk::secrets::ssh::SshIdentityTemplateOverrides::acknowledge_wildcards(),
+            openbao_sdk::secrets::ssh::SshIdentityTemplateOverrides::acknowledge_both(),
         ] {
             assert!(matches!(
                 ssh.write_role_with_identity_template_overrides(
                     "templated",
-                    &openbao::secrets::ssh::SshRoleRequest::ca("service"),
+                    &openbao_sdk::secrets::ssh::SshRoleRequest::ca("service"),
                     overrides,
                 )
                 .await,
@@ -6569,8 +6583,8 @@ async fn identity_template_overrides_reject_old_profiles_before_transport() {
         let result = ssh
             .write_role_with_identity_template_wildcards(
                 "templated",
-                &openbao::secrets::ssh::SshRoleRequest::ca("service"),
-                openbao::secrets::ssh::SshIdentityTemplateWildcardOverride::acknowledge(),
+                &openbao_sdk::secrets::ssh::SshRoleRequest::ca("service"),
+                openbao_sdk::secrets::ssh::SshIdentityTemplateWildcardOverride::acknowledge(),
             )
             .await;
         assert!(
@@ -6676,7 +6690,8 @@ async fn sys_rate_limit_quota_lifecycle_uses_documented_paths() {
         ["sys/health", "sys/seal-status"]
     );
 
-    let mut quota_config = openbao::sys::RateLimitQuotaConfig::new().with_exempt_path("sys/health");
+    let mut quota_config =
+        openbao_sdk::sys::RateLimitQuotaConfig::new().with_exempt_path("sys/health");
     quota_config.enable_rate_limit_audit_logging = true;
     client
         .sys()
@@ -6700,7 +6715,7 @@ async fn sys_rate_limit_quota_lifecycle_uses_documented_paths() {
         .sys()
         .write_rate_limit_quota(
             "global-rate-limiter",
-            &openbao::sys::RateLimitQuotaRequest::new(897.3)
+            &openbao_sdk::sys::RateLimitQuotaRequest::new(897.3)
                 .with_interval("2m")
                 .with_block_interval("5m"),
         )
@@ -6925,7 +6940,7 @@ async fn sys_raft_storage_helpers_use_documented_paths() {
         .unwrap_or_else(|error| panic!("{error}"))
         .with_token(SecretString::from("test-token"));
 
-    let join = openbao::sys::RaftJoinRequest::new("https://leader.example.com:8200")
+    let join = openbao_sdk::sys::RaftJoinRequest::new("https://leader.example.com:8200")
         .with_leader_client_key(test_secret(&["leader", "-client-key"]))
         .with_auto_join(test_secret(&["provider", "-metadata"]));
     let join_response = client
@@ -6945,20 +6960,20 @@ async fn sys_raft_storage_helpers_use_documented_paths() {
 
     client
         .sys()
-        .raft_remove_peer(&openbao::sys::RaftPeerRequest::new("raft2"))
+        .raft_remove_peer(&openbao_sdk::sys::RaftPeerRequest::new("raft2"))
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     client
         .sys()
         .raft_promote_peer(
-            &openbao::sys::RaftPeerRequest::new("raft2")
+            &openbao_sdk::sys::RaftPeerRequest::new("raft2")
                 .with_dr_operation_token(test_secret(&["dr", "-operation-token"])),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     client
         .sys()
-        .raft_demote_peer(&openbao::sys::RaftPeerRequest::new("raft2"))
+        .raft_demote_peer(&openbao_sdk::sys::RaftPeerRequest::new("raft2"))
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     client
@@ -6998,7 +7013,7 @@ async fn sys_raft_storage_helpers_use_documented_paths() {
         .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(autopilot.min_quorum.as_deref(), Some("3"));
 
-    let mut autopilot = openbao::sys::RaftAutopilotConfig::new()
+    let mut autopilot = openbao_sdk::sys::RaftAutopilotConfig::new()
         .with_last_contact_threshold("10s")
         .with_server_stabilization_time("10s");
     autopilot.cleanup_dead_servers = Some(true);
@@ -7063,7 +7078,7 @@ async fn sys_remount_lifecycle_uses_documented_paths() {
 
     let response = client
         .sys()
-        .remount(&openbao::sys::RemountRequest::new(
+        .remount(&openbao_sdk::sys::RemountRequest::new(
             "ns1/ns2/secret",
             "ns1/ns3/new-secret",
         ))
@@ -7167,7 +7182,7 @@ async fn sys_policy_write_sends_documented_path() {
         .sys()
         .write_policy(
             "app-read",
-            &openbao::sys::PolicyWriteRequest {
+            &openbao_sdk::sys::PolicyWriteRequest {
                 policy: r#"path "secret/*" { capabilities = ["read"] }"#.to_owned(),
                 expiration: None,
                 ttl: None,
@@ -7214,9 +7229,9 @@ async fn sys_policy_patch_is_2_6_1_only_and_preserves_omitted_fields() {
         .sys()
         .patch_policy(
             "app-read",
-            &openbao::sys::PolicyPatchRequest {
+            &openbao_sdk::sys::PolicyPatchRequest {
                 cas_required: Some(true),
-                ..openbao::sys::PolicyPatchRequest::new()
+                ..openbao_sdk::sys::PolicyPatchRequest::new()
             },
         )
         .await
@@ -7228,9 +7243,9 @@ async fn sys_policy_patch_is_2_6_1_only_and_preserves_omitted_fields() {
                 .sys()
                 .patch_policy(
                     "app-read",
-                    &openbao::sys::PolicyPatchRequest {
+                    &openbao_sdk::sys::PolicyPatchRequest {
                         cas: Some(cas),
-                        ..openbao::sys::PolicyPatchRequest::new()
+                        ..openbao_sdk::sys::PolicyPatchRequest::new()
                     },
                 )
                 .await,
@@ -7252,7 +7267,7 @@ async fn sys_policy_patch_is_2_6_1_only_and_preserves_omitted_fields() {
             .sys()
             .patch_policy(
                 "app-read",
-                &openbao::sys::PolicyPatchRequest::new().with_policy("path \"secret/*\" {}"),
+                &openbao_sdk::sys::PolicyPatchRequest::new().with_policy("path \"secret/*\" {}"),
             )
             .await,
         Err(Error::UnsupportedOpenBaoCapability { .. })
@@ -7334,7 +7349,7 @@ async fn sys_password_policy_and_resultant_acl_helpers_use_documented_paths() {
     assert_eq!(policies.keys, ["db-policy"]);
     sys.write_password_policy(
         "db-policy",
-        &openbao::sys::PasswordPolicyWriteRequest::new(
+        &openbao_sdk::sys::PasswordPolicyWriteRequest::new(
             "length = 20\nrule \"charset\" { charset = \"abc\" }\n",
         ),
     )
@@ -7455,7 +7470,7 @@ async fn sys_mfa_validate_sends_secret_payload_and_returns_auth() {
     let auth = client
         .sys()
         .validate_mfa(
-            &openbao::sys::MfaValidateRequest::new("mfa-request-id")
+            &openbao_sdk::sys::MfaValidateRequest::new("mfa-request-id")
                 .with_passcode("method-id", SecretString::from("123456")),
         )
         .await
@@ -7502,7 +7517,7 @@ async fn sys_enable_audit_device_sends_documented_path() {
 
     let mut options = std::collections::BTreeMap::new();
     options.insert("file_path".to_owned(), "/tmp/openbao-audit.log".to_owned());
-    let request = openbao::sys::AuditEnableRequest {
+    let request = openbao_sdk::sys::AuditEnableRequest {
         backend_type: "file".to_owned(),
         description: None,
         options,
@@ -7602,7 +7617,7 @@ async fn sys_audited_request_header_lifecycle_uses_documented_paths() {
         .sys()
         .write_audited_request_header(
             "X-Forwarded-For",
-            openbao::sys::AuditedRequestHeaderConfig::new(true),
+            openbao_sdk::sys::AuditedRequestHeaderConfig::new(true),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -7950,9 +7965,9 @@ async fn sys_plugin_catalog_entry_lifecycle_uses_documented_paths() {
     client
         .sys()
         .register_plugin(
-            openbao::sys::PluginType::Secret,
+            openbao_sdk::sys::PluginType::Secret,
             "example-plugin",
-            &openbao::sys::PluginRegisterRequest {
+            &openbao_sdk::sys::PluginRegisterRequest {
                 version: Some("v1.0.0".to_owned()),
                 sha256: "d130b9a0fbfddef9709d8ff92e5e6053ccd246b78632fc03b8548457026961e9"
                     .to_owned(),
@@ -7968,7 +7983,7 @@ async fn sys_plugin_catalog_entry_lifecycle_uses_documented_paths() {
     let info = client
         .sys()
         .read_plugin(
-            openbao::sys::PluginType::Secret,
+            openbao_sdk::sys::PluginType::Secret,
             "example-plugin",
             Some("v1.0.0"),
         )
@@ -7983,7 +7998,7 @@ async fn sys_plugin_catalog_entry_lifecycle_uses_documented_paths() {
     client
         .sys()
         .delete_plugin(
-            openbao::sys::PluginType::Secret,
+            openbao_sdk::sys::PluginType::Secret,
             "example-plugin",
             Some("v1.0.0"),
         )
@@ -8025,7 +8040,7 @@ async fn sys_plugin_reload_sends_documented_path() {
 
     client
         .sys()
-        .reload_plugin_backend(&openbao::sys::PluginReloadRequest {
+        .reload_plugin_backend(&openbao_sdk::sys::PluginReloadRequest {
             plugin: Some("example-plugin".to_owned()),
             mounts: Vec::new(),
             scope: Some("global".to_owned()),
@@ -8071,10 +8086,10 @@ async fn transit_create_key_sends_documented_path() {
         .unwrap_or_else(|error| panic!("{error}"))
         .create_key(
             "app-key",
-            &openbao::secrets::transit::TransitCreateKeyRequest {
-                key_type: Some(openbao::secrets::transit::TransitKeyType::Aes256Gcm96),
+            &openbao_sdk::secrets::transit::TransitCreateKeyRequest {
+                key_type: Some(openbao_sdk::secrets::transit::TransitKeyType::Aes256Gcm96),
                 derived: Some(true),
-                ..openbao::secrets::transit::TransitCreateKeyRequest::default()
+                ..openbao_sdk::secrets::transit::TransitCreateKeyRequest::default()
             },
         )
         .await
@@ -8132,7 +8147,7 @@ async fn transit_encrypt_and_decrypt_use_secret_payloads() {
     let encrypted = transit
         .encrypt(
             "app-key",
-            &openbao::secrets::transit::TransitEncryptRequest {
+            &openbao_sdk::secrets::transit::TransitEncryptRequest {
                 plaintext: SecretString::from("c2VjcmV0"),
                 associated_data: None,
                 context: Some(SecretString::from("YXBw")),
@@ -8147,7 +8162,7 @@ async fn transit_encrypt_and_decrypt_use_secret_payloads() {
     let decrypted = transit
         .decrypt(
             "app-key",
-            &openbao::secrets::transit::TransitDecryptRequest {
+            &openbao_sdk::secrets::transit::TransitDecryptRequest {
                 ciphertext: encrypted.ciphertext,
                 associated_data: None,
                 context: Some(SecretString::from("YXBw")),
@@ -8189,12 +8204,12 @@ async fn transit_batch_partial_failure_control_is_sent_once() {
     )
     .and_then(|client| client.try_with_token(SecretString::from("token")))
     .unwrap_or_else(|error| panic!("{error}"));
-    let mut request = openbao::secrets::transit::TransitBatchEncryptRequest {
+    let mut request = openbao_sdk::secrets::transit::TransitBatchEncryptRequest {
         batch_input: Vec::new(),
         partial_failure_response_code: Some(207),
     };
     request
-        .try_push(openbao::secrets::transit::TransitEncryptRequest::new(
+        .try_push(openbao_sdk::secrets::transit::TransitEncryptRequest::new(
             SecretString::from("c2VjcmV0"),
         ))
         .unwrap_or_else(|error| panic!("{error}"));
@@ -8259,7 +8274,7 @@ async fn transit_byte_helpers_base64_encode_and_decode_payloads() {
     let encrypted = transit
         .encrypt(
             "app-key",
-            &openbao::secrets::transit::TransitEncryptRequest::from_plaintext_bytes(b"secret")
+            &openbao_sdk::secrets::transit::TransitEncryptRequest::from_plaintext_bytes(b"secret")
                 .and_then(|request| request.with_context_bytes(b"app"))
                 .unwrap_or_else(|error| panic!("{error}")),
         )
@@ -8269,7 +8284,7 @@ async fn transit_byte_helpers_base64_encode_and_decode_payloads() {
     let decrypted = transit
         .decrypt(
             "app-key",
-            &openbao::secrets::transit::TransitDecryptRequest::new(encrypted.ciphertext)
+            &openbao_sdk::secrets::transit::TransitDecryptRequest::new(encrypted.ciphertext)
                 .with_context_bytes(b"app")
                 .unwrap_or_else(|error| panic!("{error}")),
         )
@@ -8314,7 +8329,7 @@ async fn transit_decrypt_parser_edges_remain_secret_free() {
         .transit("transit")
         .unwrap_or_else(|error| panic!("{error}"));
     let request = || {
-        openbao::secrets::transit::TransitDecryptRequest::new(SecretString::from(
+        openbao_sdk::secrets::transit::TransitDecryptRequest::new(SecretString::from(
             "vault:v1:test-ciphertext",
         ))
     };
@@ -8392,7 +8407,7 @@ async fn transit_chunked_response_limit_is_enforced_without_content_length() {
         .unwrap_or_else(|error| panic!("{error}"))
         .decrypt(
             "app-key",
-            &openbao::secrets::transit::TransitDecryptRequest::new(SecretString::from(
+            &openbao_sdk::secrets::transit::TransitDecryptRequest::new(SecretString::from(
                 "vault:v1:test-ciphertext",
             )),
         )
@@ -8475,8 +8490,8 @@ async fn transit_crypto_helpers_use_documented_paths() {
 
     let hash = transit
         .hash(
-            openbao::secrets::transit::TransitHashAlgorithm::Sha2_512,
-            &openbao::secrets::transit::TransitHashRequest {
+            openbao_sdk::secrets::transit::TransitHashAlgorithm::Sha2_512,
+            &openbao_sdk::secrets::transit::TransitHashRequest {
                 input: SecretString::from("cGF5bG9hZA=="),
                 format: None,
             },
@@ -8488,8 +8503,8 @@ async fn transit_crypto_helpers_use_documented_paths() {
     let hmac = transit
         .hmac(
             "app-key",
-            Some(openbao::secrets::transit::TransitHashAlgorithm::Sha2_512),
-            &openbao::secrets::transit::TransitHmacRequest {
+            Some(openbao_sdk::secrets::transit::TransitHashAlgorithm::Sha2_512),
+            &openbao_sdk::secrets::transit::TransitHmacRequest {
                 input: SecretString::from("cGF5bG9hZA=="),
                 key_version: Some(2),
             },
@@ -8501,11 +8516,13 @@ async fn transit_crypto_helpers_use_documented_paths() {
     let signature = transit
         .sign(
             "signing-key",
-            Some(openbao::secrets::transit::TransitHashAlgorithm::Sha2_256),
-            &openbao::secrets::transit::TransitSignRequest::jws(SecretString::from("cGF5bG9hZA=="))
-                .with_prehashed(true)
-                .with_signature_algorithm(openbao::secrets::transit::TransitSignatureAlgorithm::Pss)
-                .with_salt_length(openbao::secrets::transit::TransitSaltLength::Hash),
+            Some(openbao_sdk::secrets::transit::TransitHashAlgorithm::Sha2_256),
+            &openbao_sdk::secrets::transit::TransitSignRequest::jws(SecretString::from(
+                "cGF5bG9hZA==",
+            ))
+            .with_prehashed(true)
+            .with_signature_algorithm(openbao_sdk::secrets::transit::TransitSignatureAlgorithm::Pss)
+            .with_salt_length(openbao_sdk::secrets::transit::TransitSaltLength::Hash),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -8515,8 +8532,8 @@ async fn transit_crypto_helpers_use_documented_paths() {
     let verified = transit
         .verify(
             "signing-key",
-            Some(openbao::secrets::transit::TransitHashAlgorithm::Sha2_256),
-            &openbao::secrets::transit::TransitVerifyRequest::jws_with_signature(
+            Some(openbao_sdk::secrets::transit::TransitHashAlgorithm::Sha2_256),
+            &openbao_sdk::secrets::transit::TransitVerifyRequest::jws_with_signature(
                 SecretString::from("cGF5bG9hZA=="),
                 signature.signature,
             ),
@@ -8586,10 +8603,10 @@ async fn transit_datakey_random_and_rewrap_use_documented_paths() {
     let data_key = transit
         .data_key(
             "app-key",
-            openbao::secrets::transit::TransitDataKeyType::Wrapped,
-            &openbao::secrets::transit::TransitDataKeyRequest {
+            openbao_sdk::secrets::transit::TransitDataKeyType::Wrapped,
+            &openbao_sdk::secrets::transit::TransitDataKeyRequest {
                 bits: Some(256),
-                ..openbao::secrets::transit::TransitDataKeyRequest::default()
+                ..openbao_sdk::secrets::transit::TransitDataKeyRequest::default()
             },
         )
         .await
@@ -8598,10 +8615,10 @@ async fn transit_datakey_random_and_rewrap_use_documented_paths() {
 
     let random = transit
         .random_from_source(
-            openbao::secrets::transit::TransitRandomSource::Platform,
+            openbao_sdk::secrets::transit::TransitRandomSource::Platform,
             Some(32),
-            &openbao::secrets::transit::TransitRandomRequest {
-                format: Some(openbao::secrets::transit::TransitOutputFormat::Base64),
+            &openbao_sdk::secrets::transit::TransitRandomRequest {
+                format: Some(openbao_sdk::secrets::transit::TransitOutputFormat::Base64),
             },
         )
         .await
@@ -8611,7 +8628,7 @@ async fn transit_datakey_random_and_rewrap_use_documented_paths() {
     let rewrapped = transit
         .rewrap(
             "app-key",
-            &openbao::secrets::transit::TransitRewrapRequest {
+            &openbao_sdk::secrets::transit::TransitRewrapRequest {
                 ciphertext: SecretString::from("vault:v1:old"),
                 context: None,
                 key_version: None,
@@ -8765,12 +8782,12 @@ async fn transit_advanced_key_management_uses_documented_paths() {
     transit
         .import_key(
             "imported",
-            &openbao::secrets::transit::TransitImportRequest::new(
+            &openbao_sdk::secrets::transit::TransitImportRequest::new(
                 SecretString::from("wrapped-key-blob"),
-                openbao::secrets::transit::TransitKeyType::Aes256Gcm96,
+                openbao_sdk::secrets::transit::TransitKeyType::Aes256Gcm96,
             )
             .unwrap_or_else(|error| panic!("{error}"))
-            .with_hash_function(openbao::secrets::transit::TransitImportHashFunction::Sha256)
+            .with_hash_function(openbao_sdk::secrets::transit::TransitImportHashFunction::Sha256)
             .allow_rotation()
             .with_context(SecretString::from("YXBw"))
             .exportable()
@@ -8784,9 +8801,9 @@ async fn transit_advanced_key_management_uses_documented_paths() {
     transit
         .import_key(
             "imported-public",
-            &openbao::secrets::transit::TransitImportRequest::from_public_key(
+            &openbao_sdk::secrets::transit::TransitImportRequest::from_public_key(
                 "-----BEGIN PUBLIC KEY-----",
-                openbao::secrets::transit::TransitKeyType::Rsa2048,
+                openbao_sdk::secrets::transit::TransitKeyType::Rsa2048,
             )
             .unwrap_or_else(|error| panic!("{error}")),
         )
@@ -8796,7 +8813,7 @@ async fn transit_advanced_key_management_uses_documented_paths() {
     transit
         .import_key_version(
             "imported-public",
-            &openbao::secrets::transit::TransitImportVersionRequest::from_public_key(
+            &openbao_sdk::secrets::transit::TransitImportVersionRequest::from_public_key(
                 "-----BEGIN PUBLIC KEY-----",
             )
             .unwrap_or_else(|error| panic!("{error}"))
@@ -8809,7 +8826,7 @@ async fn transit_advanced_key_management_uses_documented_paths() {
     transit
         .import_key_version(
             "imported",
-            &openbao::secrets::transit::TransitImportVersionRequest::new(SecretString::from(
+            &openbao_sdk::secrets::transit::TransitImportVersionRequest::new(SecretString::from(
                 "wrapped-version-blob",
             ))
             .unwrap_or_else(|error| panic!("{error}"))
@@ -8833,7 +8850,7 @@ async fn transit_advanced_key_management_uses_documented_paths() {
             "destination",
             "source",
             Some(3),
-            Some(openbao::secrets::transit::TransitImportHashFunction::Sha512),
+            Some(openbao_sdk::secrets::transit::TransitImportHashFunction::Sha512),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -8846,7 +8863,7 @@ async fn transit_advanced_key_management_uses_documented_paths() {
     );
 
     let global = transit
-        .write_global_key_config(&openbao::secrets::transit::TransitGlobalKeyConfig {
+        .write_global_key_config(&openbao_sdk::secrets::transit::TransitGlobalKeyConfig {
             disable_upsert: Some(true),
         })
         .await
@@ -8860,7 +8877,7 @@ async fn transit_advanced_key_management_uses_documented_paths() {
 
     let cache = transit
         .write_cache_config(
-            &openbao::secrets::transit::TransitCacheConfig::new(128)
+            &openbao_sdk::secrets::transit::TransitCacheConfig::new(128)
                 .unwrap_or_else(|error| panic!("{error}")),
         )
         .await
@@ -8875,7 +8892,7 @@ async fn transit_advanced_key_management_uses_documented_paths() {
     let csr = transit
         .generate_csr(
             "signing",
-            &openbao::secrets::transit::TransitCsrRequest {
+            &openbao_sdk::secrets::transit::TransitCsrRequest {
                 version: Some(1),
                 csr: None,
             },
@@ -8887,7 +8904,7 @@ async fn transit_advanced_key_management_uses_documented_paths() {
     let certificate = transit
         .set_certificate(
             "signing",
-            &openbao::secrets::transit::TransitSetCertificateRequest::new(
+            &openbao_sdk::secrets::transit::TransitSetCertificateRequest::new(
                 "-----BEGIN CERTIFICATE-----",
             )
             .unwrap_or_else(|error| panic!("{error}")),
@@ -9273,13 +9290,13 @@ async fn database_connection_role_and_credentials_use_documented_paths() {
         .unwrap_or_else(|error| panic!("{error}"));
 
     let mut postgres =
-        openbao::secrets::database::PostgreSqlConnectionOptions::new(SecretString::from(
+        openbao_sdk::secrets::database::PostgreSqlConnectionOptions::new(SecretString::from(
             "postgres://{{username}}:{{password}}@localhost/postgres?sslmode=verify-full",
         ));
     postgres.username = Some("openbao".to_owned());
     postgres.password = Some(SecretString::from("root-password"));
-    let mut connection_config = openbao::secrets::database::DatabaseConnectionConfig::builtin(
-        openbao::secrets::database::DatabaseBuiltinConnectionConfig::PostgreSql(postgres),
+    let mut connection_config = openbao_sdk::secrets::database::DatabaseConnectionConfig::builtin(
+        openbao_sdk::secrets::database::DatabaseBuiltinConnectionConfig::PostgreSql(postgres),
     );
     connection_config.allowed_roles.push("readonly".to_owned());
     database
@@ -9300,7 +9317,7 @@ async fn database_connection_role_and_credentials_use_documented_paths() {
     database
         .write_role(
             "readonly",
-            &openbao::secrets::database::DatabaseRole::new("postgres")
+            &openbao_sdk::secrets::database::DatabaseRole::new("postgres")
                 .with_creation_statement("CREATE ROLE \"{{name}}\""),
         )
         .await
@@ -9336,9 +9353,9 @@ async fn database_connection_role_and_credentials_use_documented_paths() {
     database
         .write_static_role(
             "app",
-            &openbao::secrets::database::DatabaseStaticRole {
+            &openbao_sdk::secrets::database::DatabaseStaticRole {
                 rotation_period: Some("1h".to_owned()),
-                ..openbao::secrets::database::DatabaseStaticRole::new("postgres", "app_user")
+                ..openbao_sdk::secrets::database::DatabaseStaticRole::new("postgres", "app_user")
             },
         )
         .await
@@ -9450,7 +9467,7 @@ async fn rabbitmq_config_role_and_credentials_use_documented_paths() {
 
     rabbitmq
         .configure_connection(
-            &openbao::secrets::rabbitmq::RabbitMqConnectionConfig::new(
+            &openbao_sdk::secrets::rabbitmq::RabbitMqConnectionConfig::new(
                 SecretString::from("https://rabbit.example:15672"),
                 "admin",
                 test_secret(&["rabbit", "-", "admin"]),
@@ -9460,7 +9477,7 @@ async fn rabbitmq_config_role_and_credentials_use_documented_paths() {
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     rabbitmq
-        .configure_lease(&openbao::secrets::rabbitmq::RabbitMqLeaseConfig::new(
+        .configure_lease(&openbao_sdk::secrets::rabbitmq::RabbitMqLeaseConfig::new(
             1800, 3600,
         ))
         .await
@@ -9468,7 +9485,7 @@ async fn rabbitmq_config_role_and_credentials_use_documented_paths() {
     rabbitmq
         .write_role(
             "worker",
-            &openbao::secrets::rabbitmq::RabbitMqRole::new()
+            &openbao_sdk::secrets::rabbitmq::RabbitMqRole::new()
                 .with_tags("monitoring")
                 .with_vhosts(r#"{"/":{"write":".*","read":".*"}}"#)
                 .unwrap_or_else(|error| panic!("{error}")),
@@ -9640,7 +9657,7 @@ async fn identity_entity_group_and_alias_lifecycle_use_documented_paths() {
 
     let entity = identity
         .write_entity(
-            &openbao::secrets::identity::IdentityEntityRequest::named("app-service")
+            &openbao_sdk::secrets::identity::IdentityEntityRequest::named("app-service")
                 .with_policy("app-read")
                 .with_metadata("team", "platform"),
         )
@@ -9655,9 +9672,9 @@ async fn identity_entity_group_and_alias_lifecycle_use_documented_paths() {
     identity
         .write_entity_by_name(
             "app-service",
-            &openbao::secrets::identity::IdentityEntityRequest {
+            &openbao_sdk::secrets::identity::IdentityEntityRequest {
                 disabled: Some(false),
-                ..openbao::secrets::identity::IdentityEntityRequest::default()
+                ..openbao_sdk::secrets::identity::IdentityEntityRequest::default()
             },
         )
         .await
@@ -9675,7 +9692,7 @@ async fn identity_entity_group_and_alias_lifecycle_use_documented_paths() {
 
     let group = identity
         .write_group(
-            &openbao::secrets::identity::IdentityGroupRequest::internal("app-group")
+            &openbao_sdk::secrets::identity::IdentityGroupRequest::internal("app-group")
                 .with_policy("app-read")
                 .with_member_entity_id("entity-id-1")
                 .with_metadata("team", "platform"),
@@ -9691,7 +9708,7 @@ async fn identity_entity_group_and_alias_lifecycle_use_documented_paths() {
     identity
         .write_group_by_name(
             "app-group",
-            &openbao::secrets::identity::IdentityGroupRequest::internal("app-group"),
+            &openbao_sdk::secrets::identity::IdentityGroupRequest::internal("app-group"),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -9703,7 +9720,7 @@ async fn identity_entity_group_and_alias_lifecycle_use_documented_paths() {
 
     let entity_alias = identity
         .write_entity_alias(
-            &openbao::secrets::identity::IdentityEntityAliasRequest::new(
+            &openbao_sdk::secrets::identity::IdentityEntityAliasRequest::new(
                 "app-service",
                 "entity-id-1",
                 "auth_userpass_accessor",
@@ -9725,11 +9742,13 @@ async fn identity_entity_group_and_alias_lifecycle_use_documented_paths() {
     assert_eq!(entity_aliases.keys, ["entity-alias-id-1"]);
 
     let group_alias = identity
-        .write_group_alias(&openbao::secrets::identity::IdentityGroupAliasRequest::new(
-            "app-group",
-            "group-id-1",
-            "auth_userpass_accessor",
-        ))
+        .write_group_alias(
+            &openbao_sdk::secrets::identity::IdentityGroupAliasRequest::new(
+                "app-group",
+                "group-id-1",
+                "auth_userpass_accessor",
+            ),
+        )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(group_alias.id, "group-alias-id-1");
@@ -9754,7 +9773,7 @@ async fn identity_entity_group_and_alias_lifecycle_use_documented_paths() {
         .unwrap_or_else(|error| panic!("{error}"));
     identity
         .batch_delete_entities(
-            &openbao::secrets::identity::IdentityEntityBatchDeleteRequest::new(["entity-id-1"]),
+            &openbao_sdk::secrets::identity::IdentityEntityBatchDeleteRequest::new(["entity-id-1"]),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -9870,9 +9889,11 @@ async fn identity_oidc_token_helpers_use_documented_paths() {
     let identity = client.identity().unwrap_or_else(|error| panic!("{error}"));
 
     identity
-        .write_oidc_config(&openbao::secrets::identity::IdentityOidcConfigRequest::new(
-            "https://bao.example.com",
-        ))
+        .write_oidc_config(
+            &openbao_sdk::secrets::identity::IdentityOidcConfigRequest::new(
+                "https://bao.example.com",
+            ),
+        )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     let config = identity
@@ -9884,7 +9905,7 @@ async fn identity_oidc_token_helpers_use_documented_paths() {
     identity
         .write_oidc_key(
             "app-key",
-            &openbao::secrets::identity::IdentityOidcKeyRequest::new()
+            &openbao_sdk::secrets::identity::IdentityOidcKeyRequest::new()
                 .with_rotation_period("12h")
                 .with_verification_ttl("24h")
                 .with_allowed_client_id("app-client")
@@ -9905,7 +9926,7 @@ async fn identity_oidc_token_helpers_use_documented_paths() {
     identity
         .rotate_oidc_key(
             "app-key",
-            &openbao::secrets::identity::IdentityOidcKeyRotateRequest::new()
+            &openbao_sdk::secrets::identity::IdentityOidcKeyRotateRequest::new()
                 .with_verification_ttl("24h"),
         )
         .await
@@ -9914,7 +9935,7 @@ async fn identity_oidc_token_helpers_use_documented_paths() {
     identity
         .write_oidc_role(
             "app-role",
-            &openbao::secrets::identity::IdentityOidcRoleRequest::new("app-key")
+            &openbao_sdk::secrets::identity::IdentityOidcRoleRequest::new("app-key")
                 .with_client_id("app-client")
                 .with_ttl("1h"),
         )
@@ -9939,7 +9960,7 @@ async fn identity_oidc_token_helpers_use_documented_paths() {
     assert_eq!(token.token.expose_secret(), "signed-id-token");
     let introspection = identity
         .introspect_oidc_token(
-            &openbao::secrets::identity::IdentityOidcIntrospectRequest::new(token.token)
+            &openbao_sdk::secrets::identity::IdentityOidcIntrospectRequest::new(token.token)
                 .with_client_id("app-client"),
         )
         .await
@@ -10121,7 +10142,7 @@ async fn identity_oidc_provider_helpers_use_documented_paths() {
     identity
         .write_oidc_provider(
             "app",
-            &openbao::secrets::identity::IdentityOidcProviderRequest::new()
+            &openbao_sdk::secrets::identity::IdentityOidcProviderRequest::new()
                 .with_issuer("https://issuer.example.com")
                 .with_allowed_client_id("app-client")
                 .with_scope_supported("openid"),
@@ -10153,7 +10174,7 @@ async fn identity_oidc_provider_helpers_use_documented_paths() {
     identity
         .write_oidc_scope(
             "profile",
-            &openbao::secrets::identity::IdentityOidcScopeRequest::new()
+            &openbao_sdk::secrets::identity::IdentityOidcScopeRequest::new()
                 .with_template(r#"{"name":"{{identity.entity.name}}"}"#)
                 .with_description("Profile claims"),
         )
@@ -10176,11 +10197,13 @@ async fn identity_oidc_provider_helpers_use_documented_paths() {
     identity
         .write_oidc_client(
             "app",
-            &openbao::secrets::identity::IdentityOidcClientRequest::new()
+            &openbao_sdk::secrets::identity::IdentityOidcClientRequest::new()
                 .with_key("app-key")
                 .with_redirect_uri("https://app.example.com/callback")
                 .with_assignment("app-assignment")
-                .with_client_type(openbao::secrets::identity::IdentityOidcClientType::Confidential)
+                .with_client_type(
+                    openbao_sdk::secrets::identity::IdentityOidcClientType::Confidential,
+                )
                 .with_id_token_ttl("1h")
                 .with_access_token_ttl("30m"),
         )
@@ -10210,7 +10233,7 @@ async fn identity_oidc_provider_helpers_use_documented_paths() {
     identity
         .write_oidc_assignment(
             "app-assignment",
-            &openbao::secrets::identity::IdentityOidcAssignmentRequest::new()
+            &openbao_sdk::secrets::identity::IdentityOidcAssignmentRequest::new()
                 .with_entity_id("entity-id")
                 .with_group_id("group-id"),
         )
@@ -10270,7 +10293,7 @@ async fn identity_oidc_provider_helpers_use_documented_paths() {
 
 #[tokio::test]
 async fn identity_oidc_protocol_uses_secret_aware_oauth_transport() {
-    use openbao::secrets::identity::{
+    use openbao_sdk::secrets::identity::{
         IdentityOidcAuthorizeRequest, IdentityOidcProviderTokenRequest,
     };
 
@@ -10376,7 +10399,7 @@ async fn identity_oidc_protocol_uses_secret_aware_oauth_transport() {
 #[cfg(feature = "oidc-get-callback-acknowledged")]
 #[tokio::test]
 async fn identity_oidc_authorize_get_requires_acknowledged_query_transport() {
-    use openbao::secrets::identity::IdentityOidcAuthorizeRequest;
+    use openbao_sdk::secrets::identity::IdentityOidcAuthorizeRequest;
 
     let request_nonce = test_operation_id();
     let expected_nonce = request_nonce.clone();
@@ -10605,7 +10628,7 @@ async fn identity_mfa_helpers_use_documented_paths() {
         .unwrap_or_else(|error| panic!("{error}"))
         .with_token(test_secret(&["root-", "token"]));
     let identity = client.identity().unwrap_or_else(|error| panic!("{error}"));
-    use openbao::secrets::identity::{
+    use openbao_sdk::secrets::identity::{
         IdentityMfaDuoMethodRequest, IdentityMfaLoginEnforcementRequest,
         IdentityMfaOktaMethodRequest, IdentityMfaPingIdMethodRequest, IdentityMfaTotpAdminRequest,
         IdentityMfaTotpGenerateRequest, IdentityMfaTotpMethodRequest,
@@ -10911,7 +10934,7 @@ async fn ldap_config_roles_credentials_and_library_use_documented_paths() {
     let ldap = client.ldap().unwrap_or_else(|error| panic!("{error}"));
 
     ldap.write_config(
-        &openbao::secrets::ldap::LdapConfig::new(
+        &openbao_sdk::secrets::ldap::LdapConfig::new(
             "cn=openbao,ou=Users,dc=example,dc=com",
             test_secret(&["bind", "-", "password"]),
         )
@@ -10936,9 +10959,9 @@ async fn ldap_config_roles_credentials_and_library_use_documented_paths() {
 
     ldap.write_static_role(
         "app",
-        &openbao::secrets::ldap::LdapStaticRole {
+        &openbao_sdk::secrets::ldap::LdapStaticRole {
             dn: Some("uid=app-user,ou=Users,dc=example,dc=com".to_owned()),
-            ..openbao::secrets::ldap::LdapStaticRole::new("app-user")
+            ..openbao_sdk::secrets::ldap::LdapStaticRole::new("app-user")
                 .with_rotation_period("24h")
                 .unwrap_or_else(|error| panic!("{error}"))
         },
@@ -10969,7 +10992,7 @@ async fn ldap_config_roles_credentials_and_library_use_documented_paths() {
 
     ldap.write_dynamic_role(
         "dynamic",
-        &openbao::secrets::ldap::LdapDynamicRole::new(
+        &openbao_sdk::secrets::ldap::LdapDynamicRole::new(
             "dn: cn={{.Username}},ou=Users,dc=example,dc=com",
             "dn: cn={{.Username}},ou=Users,dc=example,dc=com",
         )
@@ -10994,9 +11017,12 @@ async fn ldap_config_roles_credentials_and_library_use_documented_paths() {
 
     ldap.write_library_set(
         "accounts",
-        &openbao::secrets::ldap::LdapLibrarySet::new(["svc-a@example.com", "svc-b@example.com"])
-            .with_ttl("10h")
-            .unwrap_or_else(|error| panic!("{error}")),
+        &openbao_sdk::secrets::ldap::LdapLibrarySet::new([
+            "svc-a@example.com",
+            "svc-b@example.com",
+        ])
+        .with_ttl("10h")
+        .unwrap_or_else(|error| panic!("{error}")),
     )
     .await
     .unwrap_or_else(|error| panic!("{error}"));
@@ -11023,7 +11049,7 @@ async fn ldap_config_roles_credentials_and_library_use_documented_paths() {
     let checkout = ldap
         .check_out(
             "accounts",
-            &openbao::secrets::ldap::LdapCheckOutRequest::new()
+            &openbao_sdk::secrets::ldap::LdapCheckOutRequest::new()
                 .with_ttl("1h")
                 .unwrap_or_else(|error| panic!("{error}")),
         )
@@ -11036,7 +11062,7 @@ async fn ldap_config_roles_credentials_and_library_use_documented_paths() {
     let check_in = ldap
         .check_in(
             "accounts",
-            &openbao::secrets::ldap::LdapCheckInRequest::new(["svc-a@example.com"]),
+            &openbao_sdk::secrets::ldap::LdapCheckInRequest::new(["svc-a@example.com"]),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -11044,7 +11070,7 @@ async fn ldap_config_roles_credentials_and_library_use_documented_paths() {
     let force_check_in = ldap
         .force_check_in(
             "accounts",
-            &openbao::secrets::ldap::LdapCheckInRequest::new(["svc-b@example.com"]),
+            &openbao_sdk::secrets::ldap::LdapCheckInRequest::new(["svc-b@example.com"]),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -11263,7 +11289,7 @@ async fn kubernetes_admin_config_and_role_use_documented_paths() {
         .unwrap_or_else(|error| panic!("{error}"));
 
     admin
-        .configure(&openbao::auth::kubernetes::KubernetesConfig {
+        .configure(&openbao_sdk::auth::kubernetes::KubernetesConfig {
             kubernetes_host: Some("https://kubernetes.default.svc".to_owned()),
             token_reviewer_jwt: Some(SecretString::from("reviewer-jwt")),
             disable_iss_validation: Some(true),
@@ -11275,7 +11301,7 @@ async fn kubernetes_admin_config_and_role_use_documented_paths() {
     admin
         .write_role(
             "web",
-            &openbao::auth::kubernetes::KubernetesRole {
+            &openbao_sdk::auth::kubernetes::KubernetesRole {
                 bound_service_account_names: vec!["web".to_owned()],
                 bound_service_account_namespaces: vec!["prod".to_owned()],
                 policies: vec!["web".to_owned()],
@@ -11384,7 +11410,7 @@ async fn kubernetes_secrets_config_role_and_creds_use_documented_paths() {
         .unwrap_or_else(|error| panic!("{error}"));
 
     kubernetes
-        .write_config(&openbao::secrets::kubernetes::KubernetesSecretsConfig {
+        .write_config(&openbao_sdk::secrets::kubernetes::KubernetesSecretsConfig {
             kubernetes_host: Some("https://kubernetes.default.svc".to_owned()),
             service_account_jwt: Some(test_secret(&["manager-", "jwt"])),
             disable_local_ca_jwt: Some(true),
@@ -11402,10 +11428,11 @@ async fn kubernetes_secrets_config_role_and_creds_use_documented_paths() {
     );
     assert!(!format!("{config:?}").contains("manager-jwt"));
 
-    let role = openbao::secrets::kubernetes::KubernetesSecretsRole::for_service_account("default")
-        .with_allowed_namespace("prod")
-        .with_token_default_ttl("30m")
-        .unwrap_or_else(|error| panic!("{error}"));
+    let role =
+        openbao_sdk::secrets::kubernetes::KubernetesSecretsRole::for_service_account("default")
+            .with_allowed_namespace("prod")
+            .with_token_default_ttl("30m")
+            .unwrap_or_else(|error| panic!("{error}"));
     kubernetes
         .write_role("web", &role)
         .await
@@ -11422,7 +11449,7 @@ async fn kubernetes_secrets_config_role_and_creds_use_documented_paths() {
         .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(roles.keys, ["web"]);
 
-    let request = openbao::secrets::kubernetes::KubernetesCredentialsRequest::new()
+    let request = openbao_sdk::secrets::kubernetes::KubernetesCredentialsRequest::new()
         .with_namespace("prod")
         .with_ttl("15m")
         .unwrap_or_else(|error| panic!("{error}"));
@@ -11528,7 +11555,7 @@ async fn acknowledged_oidc_callback_uses_documented_sensitive_query_path() {
         .unwrap_or_else(|error| panic!("{error}"));
     let client = Client::from_config(config).unwrap_or_else(|error| panic!("{error}"));
     let jwt = client.jwt().unwrap_or_else(|error| panic!("{error}"));
-    let callback = openbao::auth::jwt::OidcCallbackRequest::with_code(
+    let callback = openbao_sdk::auth::jwt::OidcCallbackRequest::with_code(
         "session/state",
         SecretString::from("authorization-code"),
     )
@@ -11616,7 +11643,7 @@ async fn jwt_admin_config_and_role_use_documented_paths() {
     let admin = client.jwt_admin().unwrap_or_else(|error| panic!("{error}"));
 
     admin
-        .configure(&openbao::auth::jwt::JwtConfig {
+        .configure(&openbao_sdk::auth::jwt::JwtConfig {
             jwks_url: Some("https://issuer.example/jwks.json".to_owned()),
             bound_issuer: Some("https://issuer.example".to_owned()),
             oidc_client_secret: Some(SecretString::from("client-secret")),
@@ -11637,7 +11664,7 @@ async fn jwt_admin_config_and_role_use_documented_paths() {
     admin
         .write_role(
             "web",
-            &openbao::auth::jwt::JwtRole {
+            &openbao_sdk::auth::jwt::JwtRole {
                 role_type: Some("jwt".to_owned()),
                 bound_audiences: vec!["openbao".to_owned()],
                 token_policies: vec!["web".to_owned()],
@@ -11645,7 +11672,7 @@ async fn jwt_admin_config_and_role_use_documented_paths() {
                 poll_interval: Some(7),
                 max_age: Some("5m".to_owned()),
                 token_policies_template_claims: Some(true),
-                ..openbao::auth::jwt::JwtRole::new("sub")
+                ..openbao_sdk::auth::jwt::JwtRole::new("sub")
             },
         )
         .await
@@ -11784,7 +11811,7 @@ async fn userpass_admin_user_lifecycle_uses_documented_paths() {
     admin
         .write_user(
             "alice",
-            &openbao::auth::userpass::UserpassUserRequest::new(test_secret(&["p", "-value"]))
+            &openbao_sdk::auth::userpass::UserpassUserRequest::new(test_secret(&["p", "-value"]))
                 .with_policy("web"),
         )
         .await
@@ -11927,7 +11954,7 @@ async fn radius_admin_config_and_user_lifecycle_use_documented_paths() {
 
     admin
         .configure(
-            &openbao::auth::radius::RadiusConfig::new(
+            &openbao_sdk::auth::radius::RadiusConfig::new(
                 "radius.example.com",
                 test_secret(&["shared", "-secret"]),
             )
@@ -11939,7 +11966,7 @@ async fn radius_admin_config_and_user_lifecycle_use_documented_paths() {
     admin
         .write_user(
             "alice",
-            &openbao::auth::radius::RadiusUserRequest::new("dev").with_policy("prod"),
+            &openbao_sdk::auth::radius::RadiusUserRequest::new("dev").with_policy("prod"),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -12091,7 +12118,7 @@ async fn ldap_auth_admin_config_group_and_user_lifecycle_use_documented_paths() 
 
     admin
         .configure(
-            &openbao::auth::ldap::LdapAuthConfig::new()
+            &openbao_sdk::auth::ldap::LdapAuthConfig::new()
                 .with_url("ldaps://ldap.example.com:636")
                 .with_bind(
                     "cn=openbao,dc=example,dc=com",
@@ -12110,7 +12137,7 @@ async fn ldap_auth_admin_config_group_and_user_lifecycle_use_documented_paths() 
     admin
         .write_group(
             "admins",
-            &openbao::auth::ldap::LdapAuthMappingRequest::new("admin").with_policy("default"),
+            &openbao_sdk::auth::ldap::LdapAuthMappingRequest::new("admin").with_policy("default"),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -12128,7 +12155,7 @@ async fn ldap_auth_admin_config_group_and_user_lifecycle_use_documented_paths() 
     admin
         .write_user(
             "alice",
-            &openbao::auth::ldap::LdapAuthMappingRequest::new("dev").with_group("admins"),
+            &openbao_sdk::auth::ldap::LdapAuthMappingRequest::new("dev").with_group("admins"),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -12279,7 +12306,7 @@ async fn kerberos_auth_admin_config_ldap_and_group_lifecycle_use_documented_path
 
     admin
         .configure(
-            &openbao::auth::kerberos::KerberosConfig::new(
+            &openbao_sdk::auth::kerberos::KerberosConfig::new(
                 "openbao_svc",
                 test_secret(&["keytab", "-base64"]),
             )
@@ -12296,7 +12323,7 @@ async fn kerberos_auth_admin_config_ldap_and_group_lifecycle_use_documented_path
 
     admin
         .configure_ldap(
-            &openbao::auth::kerberos::KerberosLdapConfig::new()
+            &openbao_sdk::auth::kerberos::KerberosLdapConfig::new()
                 .with_url("ldaps://ldap.example.com:636")
                 .with_bind(
                     "cn=openbao,dc=example,dc=com",
@@ -12315,7 +12342,7 @@ async fn kerberos_auth_admin_config_ldap_and_group_lifecycle_use_documented_path
     admin
         .write_group(
             "admins",
-            &openbao::auth::kerberos::KerberosGroupRequest::new("admin").with_policy("default"),
+            &openbao_sdk::auth::kerberos::KerberosGroupRequest::new("admin").with_policy("default"),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -12449,7 +12476,7 @@ async fn cert_admin_roles_config_and_crls_use_documented_paths() {
         .unwrap_or_else(|error| panic!("{error}"));
 
     admin
-        .configure(&openbao::auth::cert::CertAuthConfig {
+        .configure(&openbao_sdk::auth::cert::CertAuthConfig {
             disable_binding: Some(true),
             ..Default::default()
         })
@@ -12458,7 +12485,7 @@ async fn cert_admin_roles_config_and_crls_use_documented_paths() {
     admin
         .write_role(
             "web-ca",
-            &openbao::auth::cert::CertRole {
+            &openbao_sdk::auth::cert::CertRole {
                 certificate: "-----BEGIN CERTIFICATE-----".to_owned(),
                 allowed_dns_sans: vec!["web.example.com".to_owned()],
                 token_policies: vec!["web".to_owned()],
@@ -12475,7 +12502,7 @@ async fn cert_admin_roles_config_and_crls_use_documented_paths() {
     admin
         .write_crl(
             "web-crl",
-            &openbao::auth::cert::CertCrl {
+            &openbao_sdk::auth::cert::CertCrl {
                 url: "https://example.com/web.crl".to_owned(),
                 ..Default::default()
             },
@@ -12568,7 +12595,7 @@ async fn pki_role_urls_issue_sign_revoke_and_cert_paths_are_documented() {
         .with_token(SecretString::from("root-token"));
     let pki = client.pki("pki").unwrap_or_else(|error| panic!("{error}"));
 
-    pki.write_urls(&openbao::secrets::pki::PkiUrlsConfig {
+    pki.write_urls(&openbao_sdk::secrets::pki::PkiUrlsConfig {
         issuing_certificates: vec!["https://issuer.example/v1/pki/ca".to_owned()],
         ..Default::default()
     })
@@ -12576,7 +12603,7 @@ async fn pki_role_urls_issue_sign_revoke_and_cert_paths_are_documented() {
     .unwrap_or_else(|error| panic!("{error}"));
     pki.write_role(
         "web",
-        &openbao::secrets::pki::PkiRole {
+        &openbao_sdk::secrets::pki::PkiRole {
             allowed_domains: vec!["example.com".to_owned()],
             allow_subdomains: Some(true),
             key_type: Some("rsa".to_owned()),
@@ -12595,7 +12622,7 @@ async fn pki_role_urls_issue_sign_revoke_and_cert_paths_are_documented() {
     let issued = pki
         .issue(
             "web",
-            &openbao::secrets::pki::PkiIssueRequest {
+            &openbao_sdk::secrets::pki::PkiIssueRequest {
                 common_name: "api.example.com".to_owned(),
                 ttl: Some("24h".to_owned()),
                 ..Default::default()
@@ -12612,7 +12639,7 @@ async fn pki_role_urls_issue_sign_revoke_and_cert_paths_are_documented() {
     let signed = pki
         .sign(
             "web",
-            &openbao::secrets::pki::PkiSignRequest {
+            &openbao_sdk::secrets::pki::PkiSignRequest {
                 csr: "-----BEGIN CERTIFICATE REQUEST-----".to_owned(),
                 common_name: Some("api.example.com".to_owned()),
                 ..Default::default()
@@ -12623,7 +12650,7 @@ async fn pki_role_urls_issue_sign_revoke_and_cert_paths_are_documented() {
     assert_eq!(signed.serial_number.as_deref(), Some("01:03"));
 
     let revocation = pki
-        .revoke(&openbao::secrets::pki::PkiRevokeRequest {
+        .revoke(&openbao_sdk::secrets::pki::PkiRevokeRequest {
             serial_number: "01:02".to_owned(),
         })
         .await
@@ -12691,7 +12718,7 @@ async fn pki_named_issuer_issue_and_sign_paths_are_documented() {
         .issue_with_issuer(
             "root-x1",
             "web",
-            &openbao::secrets::pki::PkiIssueRequest {
+            &openbao_sdk::secrets::pki::PkiIssueRequest {
                 common_name: "issuer-api.example.com".to_owned(),
                 ttl: Some("24h".to_owned()),
                 ..Default::default()
@@ -12705,7 +12732,7 @@ async fn pki_named_issuer_issue_and_sign_paths_are_documented() {
         .sign_with_issuer(
             "root-x1",
             "web",
-            &openbao::secrets::pki::PkiSignRequest {
+            &openbao_sdk::secrets::pki::PkiSignRequest {
                 csr: "-----BEGIN CERTIFICATE REQUEST-----".to_owned(),
                 common_name: Some("issuer-api.example.com".to_owned()),
                 ..Default::default()
@@ -12767,7 +12794,7 @@ async fn transit_export_helpers_reject_zero_versions_before_request() {
     assert!(
         transit
             .export_key(
-                openbao::secrets::transit::TransitExportKeyType::EncryptionKey,
+                openbao_sdk::secrets::transit::TransitExportKeyType::EncryptionKey,
                 "source",
                 Some(0),
             )
@@ -12851,8 +12878,8 @@ async fn pki_authority_crl_and_tidy_paths_are_documented() {
 
     let root = pki
         .generate_root(
-            openbao::secrets::pki::PkiKeyGenerationType::Internal,
-            &openbao::secrets::pki::PkiGenerateRootRequest {
+            openbao_sdk::secrets::pki::PkiKeyGenerationType::Internal,
+            &openbao_sdk::secrets::pki::PkiGenerateRootRequest {
                 common_name: "root.example.com".to_owned(),
                 key_type: Some("rsa".to_owned()),
                 key_bits: Some(4096),
@@ -12865,8 +12892,8 @@ async fn pki_authority_crl_and_tidy_paths_are_documented() {
 
     let intermediate = pki
         .generate_intermediate(
-            openbao::secrets::pki::PkiKeyGenerationType::Exported,
-            &openbao::secrets::pki::PkiGenerateIntermediateRequest {
+            openbao_sdk::secrets::pki::PkiKeyGenerationType::Exported,
+            &openbao_sdk::secrets::pki::PkiGenerateIntermediateRequest {
                 common_name: "issuer.example.com".to_owned(),
                 key_type: Some("rsa".to_owned()),
                 key_bits: Some(3072),
@@ -12885,7 +12912,7 @@ async fn pki_authority_crl_and_tidy_paths_are_documented() {
     );
 
     let signed = pki
-        .sign_intermediate(&openbao::secrets::pki::PkiSignIntermediateRequest {
+        .sign_intermediate(&openbao_sdk::secrets::pki::PkiSignIntermediateRequest {
             csr: "intermediate-csr".to_owned(),
             common_name: Some("issuer.example.com".to_owned()),
             permitted_dns_domains: vec!["example.com".to_owned()],
@@ -12895,12 +12922,14 @@ async fn pki_authority_crl_and_tidy_paths_are_documented() {
         .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(signed.certificate, "signed-intermediate");
 
-    pki.set_signed_intermediate(&openbao::secrets::pki::PkiSetSignedIntermediateRequest {
-        certificate: "signed-intermediate".to_owned(),
-    })
+    pki.set_signed_intermediate(
+        &openbao_sdk::secrets::pki::PkiSetSignedIntermediateRequest {
+            certificate: "signed-intermediate".to_owned(),
+        },
+    )
     .await
     .unwrap_or_else(|error| panic!("{error}"));
-    pki.write_crl_config(&openbao::secrets::pki::PkiCrlConfig {
+    pki.write_crl_config(&openbao_sdk::secrets::pki::PkiCrlConfig {
         expiry: Some("72h".to_owned()),
         auto_rebuild: Some(true),
         ..Default::default()
@@ -12912,7 +12941,7 @@ async fn pki_authority_crl_and_tidy_paths_are_documented() {
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     assert!(rotation.success);
-    pki.tidy(&openbao::secrets::pki::PkiTidyRequest {
+    pki.tidy(&openbao_sdk::secrets::pki::PkiTidyRequest {
         tidy_cert_store: Some(true),
         tidy_revoked_certs: Some(true),
         safety_buffer: Some("72h".to_owned()),
@@ -12990,8 +13019,8 @@ async fn pki_authority_lifecycle_extensions_use_documented_paths() {
 
     let key = pki
         .generate_key(
-            openbao::secrets::pki::PkiKeyGenerationType::Internal,
-            &openbao::secrets::pki::PkiGenerateKeyRequest {
+            openbao_sdk::secrets::pki::PkiKeyGenerationType::Internal,
+            &openbao_sdk::secrets::pki::PkiGenerateKeyRequest {
                 key_name: Some("root-key-2026".to_owned()),
                 key_type: Some("rsa".to_owned()),
                 key_bits: Some(4096),
@@ -13004,8 +13033,8 @@ async fn pki_authority_lifecycle_extensions_use_documented_paths() {
 
     let issuer_root = pki
         .generate_issuer_root(
-            openbao::secrets::pki::PkiKeyGenerationType::Existing,
-            &openbao::secrets::pki::PkiGenerateRootRequest {
+            openbao_sdk::secrets::pki::PkiKeyGenerationType::Existing,
+            &openbao_sdk::secrets::pki::PkiGenerateRootRequest {
                 common_name: "root.example.com".to_owned(),
                 issuer_name: Some("root-x1".to_owned()),
                 key_ref: Some("key-1".to_owned()),
@@ -13018,8 +13047,8 @@ async fn pki_authority_lifecycle_extensions_use_documented_paths() {
 
     let rotated = pki
         .rotate_root(
-            openbao::secrets::pki::PkiKeyGenerationType::Internal,
-            &openbao::secrets::pki::PkiGenerateRootRequest {
+            openbao_sdk::secrets::pki::PkiKeyGenerationType::Internal,
+            &openbao_sdk::secrets::pki::PkiGenerateRootRequest {
                 common_name: "rotated.example.com".to_owned(),
                 issuer_name: Some("next".to_owned()),
                 key_name: Some("rotated-root-key".to_owned()),
@@ -13031,7 +13060,7 @@ async fn pki_authority_lifecycle_extensions_use_documented_paths() {
     assert_eq!(rotated.issuer_name.as_deref(), Some("next"));
 
     let replaced = pki
-        .replace_root(&openbao::secrets::pki::PkiIssuersConfig {
+        .replace_root(&openbao_sdk::secrets::pki::PkiIssuersConfig {
             default: Some("issuer-2".to_owned()),
             default_follows_latest_issuer: Some(false),
         })
@@ -13041,8 +13070,8 @@ async fn pki_authority_lifecycle_extensions_use_documented_paths() {
 
     let intermediate = pki
         .generate_issuer_intermediate(
-            openbao::secrets::pki::PkiKeyGenerationType::Exported,
-            &openbao::secrets::pki::PkiGenerateIntermediateRequest {
+            openbao_sdk::secrets::pki::PkiKeyGenerationType::Exported,
+            &openbao_sdk::secrets::pki::PkiGenerateIntermediateRequest {
                 common_name: "intermediate.example.com".to_owned(),
                 key_name: Some("intermediate-key".to_owned()),
                 ..Default::default()
@@ -13094,7 +13123,7 @@ async fn pki_delete_root_is_operator_gated_and_uses_documented_path() {
         .with_token(SecretString::from("root-token"));
     let pki = client.pki("pki").unwrap_or_else(|error| panic!("{error}"));
 
-    pki.delete_root(openbao::secrets::pki::PkiRootDeletion::confirm())
+    pki.delete_root(openbao_sdk::secrets::pki::PkiRootDeletion::confirm())
         .await
         .unwrap_or_else(|error| panic!("{error}"));
 
@@ -13156,8 +13185,9 @@ async fn pki_sign_verbatim_helpers_are_operator_gated_and_use_documented_paths()
         .unwrap_or_else(|error| panic!("{error}"))
         .with_token(SecretString::from("root-token"));
     let pki = client.pki("pki").unwrap_or_else(|error| panic!("{error}"));
-    let request =
-        openbao::secrets::pki::PkiSignVerbatimRequest::new("-----BEGIN CERTIFICATE REQUEST-----");
+    let request = openbao_sdk::secrets::pki::PkiSignVerbatimRequest::new(
+        "-----BEGIN CERTIFICATE REQUEST-----",
+    );
 
     let default = pki
         .sign_verbatim(&request)
@@ -13244,7 +13274,7 @@ async fn pki_default_issuer_and_key_config_paths_are_documented() {
         .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(issuers.default.as_deref(), Some("issuer-1"));
     assert_eq!(issuers.default_follows_latest_issuer, Some(false));
-    pki.write_issuers_config(&openbao::secrets::pki::PkiIssuersConfig {
+    pki.write_issuers_config(&openbao_sdk::secrets::pki::PkiIssuersConfig {
         default: Some("issuer-2".to_owned()),
         default_follows_latest_issuer: Some(true),
     })
@@ -13256,7 +13286,7 @@ async fn pki_default_issuer_and_key_config_paths_are_documented() {
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(keys.default.as_deref(), Some("key-1"));
-    pki.write_keys_config(&openbao::secrets::pki::PkiKeysConfig {
+    pki.write_keys_config(&openbao_sdk::secrets::pki::PkiKeysConfig {
         default: Some("key-2".to_owned()),
     })
     .await
@@ -13334,7 +13364,7 @@ async fn pki_cluster_auto_tidy_and_revoke_with_key_paths_are_documented() {
         Some("https://bao.example.com/v1/pki")
     );
 
-    pki.write_cluster_config(&openbao::secrets::pki::PkiClusterConfig {
+    pki.write_cluster_config(&openbao_sdk::secrets::pki::PkiClusterConfig {
         path: Some("https://bao.example.com/v1/pki".to_owned()),
         aia_path: Some("https://aia.example.com/pki".to_owned()),
     })
@@ -13348,7 +13378,7 @@ async fn pki_cluster_auto_tidy_and_revoke_with_key_paths_are_documented() {
     assert_eq!(auto_tidy.interval_duration.as_deref(), Some("43200"));
     assert_eq!(auto_tidy.safety_buffer.as_deref(), Some("259200"));
 
-    pki.write_auto_tidy_config(&openbao::secrets::pki::PkiAutoTidyConfig {
+    pki.write_auto_tidy_config(&openbao_sdk::secrets::pki::PkiAutoTidyConfig {
         enabled: Some(true),
         interval_duration: Some("12h".to_owned()),
         safety_buffer: Some("72h".to_owned()),
@@ -13359,7 +13389,7 @@ async fn pki_cluster_auto_tidy_and_revoke_with_key_paths_are_documented() {
     .unwrap_or_else(|error| panic!("{error}"));
 
     let revoked = pki
-        .revoke_with_key(&openbao::secrets::pki::PkiRevokeWithKeyRequest::new(
+        .revoke_with_key(&openbao_sdk::secrets::pki::PkiRevokeWithKeyRequest::new(
             "01:02",
             SecretString::from("-----BEGIN TEST PRIVATE KEY-----"),
         ))
@@ -13470,7 +13500,7 @@ async fn pki_specialized_flows_use_documented_paths() {
     let intermediate = pki
         .sign_intermediate_with_issuer(
             "root-x1",
-            &openbao::secrets::pki::PkiSignIntermediateRequest {
+            &openbao_sdk::secrets::pki::PkiSignIntermediateRequest {
                 csr: "intermediate-csr".to_owned(),
                 ..Default::default()
             },
@@ -13515,7 +13545,7 @@ async fn pki_specialized_flows_use_documented_paths() {
         Some("30:04")
     );
 
-    let cel_role = openbao::secrets::pki::PkiCelRoleRequest {
+    let cel_role = openbao_sdk::secrets::pki::PkiCelRoleRequest {
         expression: Some("subject.common_name.endsWith(\".example.com\")".to_owned()),
         description: Some("web CEL role".to_owned()),
     };
@@ -13542,7 +13572,7 @@ async fn pki_specialized_flows_use_documented_paths() {
     assert_eq!(
         pki.patch_cel_role(
             "web-cel",
-            &openbao::secrets::pki::PkiCelRoleRequest {
+            &openbao_sdk::secrets::pki::PkiCelRoleRequest {
                 description: Some("patched".to_owned()),
                 ..Default::default()
             },
@@ -13556,7 +13586,7 @@ async fn pki_specialized_flows_use_documented_paths() {
     assert_eq!(
         pki.cel_issue(
             "web-cel",
-            &openbao::secrets::pki::PkiIssueRequest::new("api.example.com"),
+            &openbao_sdk::secrets::pki::PkiIssueRequest::new("api.example.com"),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"))
@@ -13567,7 +13597,7 @@ async fn pki_specialized_flows_use_documented_paths() {
     assert_eq!(
         pki.cel_sign(
             "web-cel",
-            &openbao::secrets::pki::PkiSignRequest {
+            &openbao_sdk::secrets::pki::PkiSignRequest {
                 csr: "-----BEGIN CERTIFICATE REQUEST-----".to_owned(),
                 ..Default::default()
             },
@@ -13645,7 +13675,7 @@ async fn pki_specialized_operator_flows_are_gated_and_use_documented_paths() {
         .with_token(SecretString::from("root-token"));
     let pki = client.pki("pki").unwrap_or_else(|error| panic!("{error}"));
 
-    let self_issued = openbao::secrets::pki::PkiSignSelfIssuedRequest {
+    let self_issued = openbao_sdk::secrets::pki::PkiSignSelfIssuedRequest {
         certificate: "self-issued-cert".to_owned(),
         issuer_name: Some("self-issued".to_owned()),
     };
@@ -13667,7 +13697,7 @@ async fn pki_specialized_operator_flows_are_gated_and_use_documented_paths() {
     );
 
     assert_eq!(
-        pki.cross_sign_intermediate(&openbao::secrets::pki::PkiSignIntermediateRequest {
+        pki.cross_sign_intermediate(&openbao_sdk::secrets::pki::PkiSignIntermediateRequest {
             csr: "cross-sign-csr".to_owned(),
             ..Default::default()
         })
@@ -13681,9 +13711,9 @@ async fn pki_specialized_operator_flows_are_gated_and_use_documented_paths() {
     assert_eq!(
         pki.sign_revocation_list(
             "root-x1",
-            &openbao::secrets::pki::PkiSignRevocationListRequest {
+            &openbao_sdk::secrets::pki::PkiSignRevocationListRequest {
                 crl_number: Some(7),
-                revoked_certs: vec![openbao::secrets::pki::PkiRevokedCertificateEntry {
+                revoked_certs: vec![openbao_sdk::secrets::pki::PkiRevokedCertificateEntry {
                     serial_number: "31:03".to_owned(),
                     revocation_time: 1_893_456_031,
                 }],
@@ -13917,7 +13947,7 @@ async fn approle_admin_role_and_secret_id_lifecycle_use_documented_paths() {
         .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(roles.keys, ["web"]);
 
-    let role = openbao::auth::approle::AppRoleRoleRequest::new()
+    let role = openbao_sdk::auth::approle::AppRoleRoleRequest::new()
         .with_token_policy("web")
         .with_token_ttl("10m")
         .unwrap_or_else(|error| panic!("{error}"));
@@ -13948,7 +13978,7 @@ async fn approle_admin_role_and_secret_id_lifecycle_use_documented_paths() {
         &["custom-", "role"].concat()
     );
 
-    let secret_request = openbao::auth::approle::AppRoleSecretIdRequest {
+    let secret_request = openbao_sdk::auth::approle::AppRoleSecretIdRequest {
         metadata: Some(r#"{"env":"dev"}"#.to_owned()),
         ..Default::default()
     };
@@ -13991,7 +14021,7 @@ async fn approle_admin_role_and_secret_id_lifecycle_use_documented_paths() {
         .await
         .unwrap_or_else(|error| panic!("{error}"));
 
-    let custom = openbao::auth::approle::AppRoleCustomSecretIdRequest::new(test_secret(&[
+    let custom = openbao_sdk::auth::approle::AppRoleCustomSecretIdRequest::new(test_secret(&[
         "custom-", "secret",
     ]));
     let custom = admin
@@ -14489,7 +14519,7 @@ async fn pki_acme_config_and_eab_paths_are_documented() {
     assert_eq!(config.eab_policy.as_deref(), Some("always-required"));
 
     let updated = pki
-        .write_acme_config(&openbao::secrets::pki::PkiAcmeConfig {
+        .write_acme_config(&openbao_sdk::secrets::pki::PkiAcmeConfig {
             allowed_issuers: vec!["*".to_owned()],
             allowed_roles: vec!["web".to_owned()],
             default_directory_policy: Some("role:web".to_owned()),
@@ -14617,7 +14647,7 @@ async fn pki_issuer_patch_revoke_and_import_paths_are_documented() {
     let issuer = pki
         .patch_issuer(
             "issuer-1",
-            &openbao::secrets::pki::PkiIssuerPatch {
+            &openbao_sdk::secrets::pki::PkiIssuerPatch {
                 issuer_name: Some("root-x2".to_owned()),
                 usage: Some(vec![
                     "issuing-certificates".to_owned(),
@@ -14751,7 +14781,7 @@ async fn totp_key_and_code_lifecycle_uses_documented_paths() {
     let created = totp
         .create_key(
             "app",
-            &openbao::secrets::totp::TotpKeyCreateRequest::from_url(test_secret(&[
+            &openbao_sdk::secrets::totp::TotpKeyCreateRequest::from_url(test_secret(&[
                 "otpauth://totp/app?",
                 "value=imported",
             ])),
@@ -14782,7 +14812,7 @@ async fn totp_key_and_code_lifecycle_uses_documented_paths() {
     let validated = totp
         .validate_code(
             "app",
-            &openbao::secrets::totp::TotpValidateRequest::new(test_secret(&["654", "321"])),
+            &openbao_sdk::secrets::totp::TotpValidateRequest::new(test_secret(&["654", "321"])),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -14975,7 +15005,7 @@ async fn ssh_role_otp_and_ca_paths_are_documented() {
 
     ssh.write_role(
         "otp-role",
-        &openbao::secrets::ssh::SshRoleRequest::otp("alice", "127.0.0.1/32"),
+        &openbao_sdk::secrets::ssh::SshRoleRequest::otp("alice", "127.0.0.1/32"),
     )
     .await
     .unwrap_or_else(|error| panic!("{error}"));
@@ -14995,7 +15025,7 @@ async fn ssh_role_otp_and_ca_paths_are_documented() {
     let credentials = ssh
         .credentials(
             "otp-role",
-            &openbao::secrets::ssh::SshCredentialsRequest::new(ip).with_username("alice"),
+            &openbao_sdk::secrets::ssh::SshCredentialsRequest::new(ip).with_username("alice"),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -15011,7 +15041,7 @@ async fn ssh_role_otp_and_ca_paths_are_documented() {
     assert_eq!(issuer_config.default_issuer, "issuer-1");
 
     let issuer_config = ssh
-        .write_issuer_config(&openbao::secrets::ssh::SshIssuerConfigRequest::new(
+        .write_issuer_config(&openbao_sdk::secrets::ssh::SshIssuerConfigRequest::new(
             "issuer-2",
         ))
         .await
@@ -15019,10 +15049,12 @@ async fn ssh_role_otp_and_ca_paths_are_documented() {
     assert_eq!(issuer_config.default_issuer, "issuer-2");
 
     let default_issuer = ssh
-        .submit_default_ca(&openbao::secrets::ssh::SshCaSubmitRequest::from_key_pair(
-            test_secret(&["ssh-ca-private-", "key"]),
-            "ssh-rsa AAAA ca",
-        ))
+        .submit_default_ca(
+            &openbao_sdk::secrets::ssh::SshCaSubmitRequest::from_key_pair(
+                test_secret(&["ssh-ca-private-", "key"]),
+                "ssh-rsa AAAA ca",
+            ),
+        )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(default_issuer.issuer_id.as_deref(), Some("issuer-1"));
@@ -15043,7 +15075,7 @@ async fn ssh_role_otp_and_ca_paths_are_documented() {
     let generated_issuer = ssh
         .submit_issuer(
             Some("imported"),
-            &openbao::secrets::ssh::SshCaSubmitRequest::generate()
+            &openbao_sdk::secrets::ssh::SshCaSubmitRequest::generate()
                 .with_key_type("rsa")
                 .with_set_default(true),
         )
@@ -15060,7 +15092,7 @@ async fn ssh_role_otp_and_ca_paths_are_documented() {
     let issuer = ssh
         .update_issuer(
             "default",
-            &openbao::secrets::ssh::SshIssuerUpdateRequest::new("renamed"),
+            &openbao_sdk::secrets::ssh::SshIssuerUpdateRequest::new("renamed"),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -15075,7 +15107,7 @@ async fn ssh_role_otp_and_ca_paths_are_documented() {
     let signed = ssh
         .sign(
             "ca-role",
-            &openbao::secrets::ssh::SshSignRequest::new("ssh-rsa AAAA test")
+            &openbao_sdk::secrets::ssh::SshSignRequest::new("ssh-rsa AAAA test")
                 .with_valid_principals("alice"),
         )
         .await
@@ -15085,8 +15117,8 @@ async fn ssh_role_otp_and_ca_paths_are_documented() {
     let issued = ssh
         .issue(
             "ca-role",
-            &openbao::secrets::ssh::SshIssueRequest::new(
-                openbao::secrets::ssh::SshIssueKeyType::Rsa,
+            &openbao_sdk::secrets::ssh::SshIssueRequest::new(
+                openbao_sdk::secrets::ssh::SshIssueKeyType::Rsa,
             ),
         )
         .await
@@ -15097,7 +15129,7 @@ async fn ssh_role_otp_and_ca_paths_are_documented() {
     );
 
     let verified = ssh
-        .verify(&openbao::secrets::ssh::SshVerifyRequest::new(
+        .verify(&openbao_sdk::secrets::ssh::SshVerifyRequest::new(
             credentials.key,
         ))
         .await
@@ -15242,7 +15274,7 @@ async fn admin_bootstrap_runs_idempotent_steps_before_token_issue() {
         .unwrap_or_else(|error| panic!("{error}"))
         .with_token(SecretString::from("root-token"));
 
-    let mut policy = openbao::AclPolicyBuilder::new();
+    let mut policy = openbao_sdk::AclPolicyBuilder::new();
     policy
         .allow_kv2_read_prefix("secret", "app")
         .unwrap_or_else(|error| panic!("{error}"));
@@ -15253,7 +15285,7 @@ async fn admin_bootstrap_runs_idempotent_steps_before_token_issue() {
         SecretString::from(["runtime-", "secret"].concat()),
     );
 
-    let mut bootstrap = openbao::bootstrap::AdminBootstrap::new();
+    let mut bootstrap = openbao_sdk::bootstrap::AdminBootstrap::new();
     bootstrap
         .ensure_kv2_mount("secret", Some("application secrets"))
         .and_then(|builder| builder.ensure_transit_mount("transit", None))
@@ -15262,14 +15294,14 @@ async fn admin_bootstrap_runs_idempotent_steps_before_token_issue() {
             builder.ensure_transit_key(
                 "transit",
                 "app-key",
-                openbao::secrets::transit::TransitCreateKeyRequest::default(),
+                openbao_sdk::secrets::transit::TransitCreateKeyRequest::default(),
             )
         })
         .and_then(|builder| builder.ensure_kv2_secret_values("secret", "app/config", secret_values))
         .and_then(|builder| {
             builder.issue_service_token(
                 "app",
-                openbao::auth::token::TokenCreateRequest {
+                openbao_sdk::auth::token::TokenCreateRequest {
                     policies: vec!["app-read".to_owned()],
                     no_default_policy: Some(true),
                     ttl: Some("1h".to_owned()),
@@ -15292,15 +15324,15 @@ async fn admin_bootstrap_runs_idempotent_steps_before_token_issue() {
     );
     assert_eq!(
         report.steps[0].status,
-        openbao::bootstrap::BootstrapStepStatus::Created
+        openbao_sdk::bootstrap::BootstrapStepStatus::Created
     );
     assert_eq!(
         report.steps[1].status,
-        openbao::bootstrap::BootstrapStepStatus::Unchanged
+        openbao_sdk::bootstrap::BootstrapStepStatus::Unchanged
     );
     assert_eq!(
         report.steps[5].status,
-        openbao::bootstrap::BootstrapStepStatus::Issued
+        openbao_sdk::bootstrap::BootstrapStepStatus::Issued
     );
 
     server.join().unwrap_or_else(|error| panic!("{error:?}"));
@@ -15336,13 +15368,13 @@ async fn admin_bootstrap_preview_is_read_only() {
         .unwrap_or_else(|error| panic!("{error}"))
         .with_token(SecretString::from("root-token"));
 
-    let mut bootstrap = openbao::bootstrap::AdminBootstrap::new();
+    let mut bootstrap = openbao_sdk::bootstrap::AdminBootstrap::new();
     bootstrap
         .ensure_kv2_mount("secret", Some("application secrets"))
         .and_then(|builder| {
             builder.issue_service_token(
                 "app",
-                openbao::auth::token::TokenCreateRequest {
+                openbao_sdk::auth::token::TokenCreateRequest {
                     policies: vec!["app-read".to_owned()],
                     no_default_policy: Some(true),
                     ..Default::default()
@@ -15358,11 +15390,11 @@ async fn admin_bootstrap_preview_is_read_only() {
     assert_eq!(preview.steps.len(), 2);
     assert_eq!(
         preview.steps[0].status,
-        openbao::bootstrap::BootstrapPreviewStatus::Unchanged
+        openbao_sdk::bootstrap::BootstrapPreviewStatus::Unchanged
     );
     assert_eq!(
         preview.steps[1].status,
-        openbao::bootstrap::BootstrapPreviewStatus::WouldIssue
+        openbao_sdk::bootstrap::BootstrapPreviewStatus::WouldIssue
     );
     assert!(!preview.is_converged());
 
@@ -15406,14 +15438,14 @@ async fn admin_bootstrap_preview_marks_identity_template_overrides_as_unsafe_dri
         .unwrap_or_else(|error| panic!("{error}"))
         .with_token(SecretString::from("root-token"));
 
-    let mut bootstrap = openbao::bootstrap::AdminBootstrap::new();
+    let mut bootstrap = openbao_sdk::bootstrap::AdminBootstrap::new();
     bootstrap
         .ensure_policy_document("app-read", "path \"secret/data/app\" {}")
         .and_then(|builder| {
             builder.ensure_pki_role(
                 "pki",
                 "web",
-                openbao::secrets::pki::PkiRole {
+                openbao_sdk::secrets::pki::PkiRole {
                     allowed_domains: vec!["example.com".to_owned()],
                     ..Default::default()
                 },
@@ -15423,7 +15455,7 @@ async fn admin_bootstrap_preview_marks_identity_template_overrides_as_unsafe_dri
             builder.ensure_ssh_role(
                 "ssh",
                 "operators",
-                openbao::secrets::ssh::SshRoleRequest::ca("service"),
+                openbao_sdk::secrets::ssh::SshRoleRequest::ca("service"),
             )
         })
         .unwrap_or_else(|error| panic!("{error}"));
@@ -15433,12 +15465,9 @@ async fn admin_bootstrap_preview_marks_identity_template_overrides_as_unsafe_dri
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(preview.steps.len(), 3);
-    assert!(
-        preview
-            .steps
-            .iter()
-            .all(|step| { step.status == openbao::bootstrap::BootstrapPreviewStatus::WouldUpdate })
-    );
+    assert!(preview.steps.iter().all(|step| {
+        step.status == openbao_sdk::bootstrap::BootstrapPreviewStatus::WouldUpdate
+    }));
 
     server.join().unwrap_or_else(|error| panic!("{error:?}"));
 }
@@ -15467,7 +15496,7 @@ async fn admin_bootstrap_refuses_policy_template_override_without_mutation() {
     let client = Client::from_config(config)
         .unwrap_or_else(|error| panic!("{error}"))
         .with_token(SecretString::from("root-token"));
-    let mut bootstrap = openbao::bootstrap::AdminBootstrap::new();
+    let mut bootstrap = openbao_sdk::bootstrap::AdminBootstrap::new();
     bootstrap
         .ensure_policy_document("app-read", "path \"secret/data/app\" {}")
         .unwrap_or_else(|error| panic!("{error}"));
@@ -15503,12 +15532,12 @@ async fn admin_bootstrap_refuses_pki_template_override_without_mutation() {
     let client = Client::from_config(config)
         .unwrap_or_else(|error| panic!("{error}"))
         .with_token(SecretString::from("root-token"));
-    let mut bootstrap = openbao::bootstrap::AdminBootstrap::new();
+    let mut bootstrap = openbao_sdk::bootstrap::AdminBootstrap::new();
     bootstrap
         .ensure_pki_role(
             "pki",
             "web",
-            openbao::secrets::pki::PkiRole {
+            openbao_sdk::secrets::pki::PkiRole {
                 allowed_domains: vec!["example.com".to_owned()],
                 ..Default::default()
             },
@@ -15546,12 +15575,12 @@ async fn admin_bootstrap_refuses_ssh_template_override_without_mutation() {
     let client = Client::from_config(config)
         .unwrap_or_else(|error| panic!("{error}"))
         .with_token(SecretString::from("root-token"));
-    let mut bootstrap = openbao::bootstrap::AdminBootstrap::new();
+    let mut bootstrap = openbao_sdk::bootstrap::AdminBootstrap::new();
     bootstrap
         .ensure_ssh_role(
             "ssh",
             "operators",
-            openbao::secrets::ssh::SshRoleRequest::ca("service"),
+            openbao_sdk::secrets::ssh::SshRoleRequest::ca("service"),
         )
         .unwrap_or_else(|error| panic!("{error}"));
 
@@ -15646,15 +15675,15 @@ async fn admin_bootstrap_can_provision_approle_auth() {
         .unwrap_or_else(|error| panic!("{error}"))
         .with_token(SecretString::from("root-token"));
 
-    let role = openbao::auth::approle::AppRoleRoleRequest {
+    let role = openbao_sdk::auth::approle::AppRoleRoleRequest {
         bind_secret_id: Some(true),
-        ..openbao::auth::approle::AppRoleRoleRequest::new()
+        ..openbao_sdk::auth::approle::AppRoleRoleRequest::new()
     }
     .with_token_policy("web");
-    let secret_id = openbao::auth::approle::AppRoleSecretIdRequest::new()
+    let secret_id = openbao_sdk::auth::approle::AppRoleSecretIdRequest::new()
         .with_ttl("10m")
         .unwrap_or_else(|error| panic!("{error}"));
-    let mut bootstrap = openbao::bootstrap::AdminBootstrap::new();
+    let mut bootstrap = openbao_sdk::bootstrap::AdminBootstrap::new();
     bootstrap
         .ensure_approle_auth_method("approle", Some("machine auth"))
         .and_then(|builder| builder.ensure_approle_role("approle", "web", role))
@@ -15671,15 +15700,15 @@ async fn admin_bootstrap_can_provision_approle_auth() {
     assert_eq!(report.steps.len(), 3);
     assert_eq!(
         report.steps[0].status,
-        openbao::bootstrap::BootstrapStepStatus::Created
+        openbao_sdk::bootstrap::BootstrapStepStatus::Created
     );
     assert_eq!(
         report.steps[1].status,
-        openbao::bootstrap::BootstrapStepStatus::Created
+        openbao_sdk::bootstrap::BootstrapStepStatus::Created
     );
     assert_eq!(
         report.steps[2].status,
-        openbao::bootstrap::BootstrapStepStatus::Issued
+        openbao_sdk::bootstrap::BootstrapStepStatus::Issued
     );
     assert_eq!(report.issued_approle_secret_ids.len(), 1);
     assert_eq!(
@@ -15737,7 +15766,7 @@ async fn admin_bootstrap_rechecks_auth_state_after_redacted_bad_request() {
     let client = Client::from_config(config)
         .unwrap_or_else(|error| panic!("{error}"))
         .with_token(SecretString::from("root-token"));
-    let mut bootstrap = openbao::bootstrap::AdminBootstrap::new();
+    let mut bootstrap = openbao_sdk::bootstrap::AdminBootstrap::new();
     bootstrap
         .ensure_approle_auth_method("approle", None)
         .unwrap_or_else(|error| panic!("{error}"));
@@ -15749,7 +15778,7 @@ async fn admin_bootstrap_rechecks_auth_state_after_redacted_bad_request() {
     assert_eq!(report.steps.len(), 1);
     assert_eq!(
         report.steps[0].status,
-        openbao::bootstrap::BootstrapStepStatus::Unchanged
+        openbao_sdk::bootstrap::BootstrapStepStatus::Unchanged
     );
 
     server.join().unwrap_or_else(|error| panic!("{error:?}"));
@@ -15812,14 +15841,14 @@ async fn admin_bootstrap_rechecks_mount_and_transit_key_after_redacted_bad_reque
     let client = Client::from_config(config)
         .unwrap_or_else(|error| panic!("{error}"))
         .with_token(SecretString::from("root-token"));
-    let mut bootstrap = openbao::bootstrap::AdminBootstrap::new();
+    let mut bootstrap = openbao_sdk::bootstrap::AdminBootstrap::new();
     bootstrap
         .ensure_kv2_mount("secret", None)
         .and_then(|builder| {
             builder.ensure_transit_key(
                 "transit",
                 "app-key",
-                openbao::secrets::transit::TransitCreateKeyRequest::default(),
+                openbao_sdk::secrets::transit::TransitCreateKeyRequest::default(),
             )
         })
         .unwrap_or_else(|error| panic!("{error}"));
@@ -15833,7 +15862,7 @@ async fn admin_bootstrap_rechecks_mount_and_transit_key_after_redacted_bad_reque
         report
             .steps
             .iter()
-            .all(|step| step.status == openbao::bootstrap::BootstrapStepStatus::Unchanged)
+            .all(|step| step.status == openbao_sdk::bootstrap::BootstrapStepStatus::Unchanged)
     );
 
     server.join().unwrap_or_else(|error| panic!("{error:?}"));
@@ -15842,7 +15871,7 @@ async fn admin_bootstrap_rechecks_mount_and_transit_key_after_redacted_bad_reque
 #[cfg(feature = "operator-ops")]
 #[tokio::test]
 async fn raw_uncompressed_write_rejects_every_older_profile_before_transport() {
-    for &version in openbao::compatibility::openbao_profile_versions() {
+    for &version in openbao_sdk::compatibility::openbao_profile_versions() {
         if version >= OpenBaoVersion::new(2, 6, 3) {
             continue;
         }
@@ -15857,7 +15886,11 @@ async fn raw_uncompressed_write_rejects_every_older_profile_before_transport() {
         let value = test_secret(&["raw-", "uncompressed-value"]);
         let result = client
             .sys()
-            .raw_write_uncompressed("sdk-test/value", &value, openbao::sys::RawEncoding::None)
+            .raw_write_uncompressed(
+                "sdk-test/value",
+                &value,
+                openbao_sdk::sys::RawEncoding::None,
+            )
             .await;
         assert!(matches!(result, Err(Error::UnsupportedOpenBaoRequestField {
             endpoint: "sys.raw.write", field: "compression_type=none", version: rejected,
@@ -15908,13 +15941,13 @@ async fn raw_uncompressed_write_uses_explicit_none_and_preserves_legacy_mode() {
     assert!(
         client
             .sys()
-            .raw_write_uncompressed("../invalid", &value, openbao::sys::RawEncoding::None,)
+            .raw_write_uncompressed("../invalid", &value, openbao_sdk::sys::RawEncoding::None,)
             .await
             .is_err()
     );
     for encoding in [
-        openbao::sys::RawEncoding::None,
-        openbao::sys::RawEncoding::Base64,
+        openbao_sdk::sys::RawEncoding::None,
+        openbao_sdk::sys::RawEncoding::Base64,
     ] {
         client
             .sys()
@@ -15922,8 +15955,8 @@ async fn raw_uncompressed_write_uses_explicit_none_and_preserves_legacy_mode() {
             .await
             .unwrap_or_else(|error| panic!("{error}"));
     }
-    let request = openbao::sys::RawWriteRequest::new(value)
-        .with_compression(openbao::sys::RawCompression::None);
+    let request = openbao_sdk::sys::RawWriteRequest::new(value)
+        .with_compression(openbao_sdk::sys::RawCompression::None);
     client
         .sys()
         .raw_write("sdk-test/value", &request)
@@ -15990,18 +16023,18 @@ async fn raw_storage_helpers_use_documented_paths_and_redact_values() {
         .sys()
         .raw_read(
             "logical/foo",
-            &openbao::sys::RawReadOptions::new()
+            &openbao_sdk::sys::RawReadOptions::new()
                 .with_compressed(false)
-                .with_encoding(openbao::sys::RawEncoding::Base64),
+                .with_encoding(openbao_sdk::sys::RawEncoding::Base64),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(read.value.expose_secret(), "raw-read-value");
     assert!(!format!("{read:?}").contains("raw-read-value"));
 
-    let write = openbao::sys::RawWriteRequest::new(test_secret(&["raw-", "write-value"]))
-        .with_compression(openbao::sys::RawCompression::Gzip)
-        .with_encoding(openbao::sys::RawEncoding::Base64);
+    let write = openbao_sdk::sys::RawWriteRequest::new(test_secret(&["raw-", "write-value"]))
+        .with_compression(openbao_sdk::sys::RawCompression::Gzip)
+        .with_encoding(openbao_sdk::sys::RawEncoding::Base64);
     assert!(!format!("{write:?}").contains("raw-write-value"));
     client
         .sys()
@@ -16072,7 +16105,7 @@ async fn pprof_helpers_use_documented_paths_and_capped_bytes() {
 
     let heap = client
         .sys()
-        .pprof(openbao::sys::PprofProfile::Heap, &Default::default())
+        .pprof(openbao_sdk::sys::PprofProfile::Heap, &Default::default())
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     heap.with_secret(|bytes| assert_eq!(bytes, b"heap-profile"));
@@ -16080,8 +16113,8 @@ async fn pprof_helpers_use_documented_paths_and_capped_bytes() {
     let cpu = client
         .sys()
         .pprof(
-            openbao::sys::PprofProfile::Profile,
-            &openbao::sys::PprofOptions::new().with_seconds(2),
+            openbao_sdk::sys::PprofProfile::Profile,
+            &openbao_sdk::sys::PprofOptions::new().with_seconds(2),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -16090,8 +16123,8 @@ async fn pprof_helpers_use_documented_paths_and_capped_bytes() {
     let goroutine = client
         .sys()
         .pprof(
-            openbao::sys::PprofProfile::Goroutine,
-            &openbao::sys::PprofOptions::new().with_debug(2),
+            openbao_sdk::sys::PprofProfile::Goroutine,
+            &openbao_sdk::sys::PprofOptions::new().with_debug(2),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
@@ -16214,7 +16247,7 @@ async fn operator_ops_use_documented_paths_and_redact_material() {
 
     let init = unauthenticated
         .sys()
-        .operator_init(&openbao::sys::OperatorInitRequest {
+        .operator_init(&openbao_sdk::sys::OperatorInitRequest {
             secret_shares: Some(1),
             secret_threshold: Some(1),
             ..Default::default()
@@ -16226,7 +16259,7 @@ async fn operator_ops_use_documented_paths_and_redact_material() {
 
     let unseal = unauthenticated
         .sys()
-        .operator_unseal(&openbao::sys::OperatorUnsealRequest::new(
+        .operator_unseal(&openbao_sdk::sys::OperatorUnsealRequest::new(
             init.keys[0].clone(),
         ))
         .await
@@ -16255,14 +16288,14 @@ async fn operator_ops_use_documented_paths_and_redact_material() {
     authenticated
         .sys()
         .operator_rekey_start(
-            &openbao::sys::OperatorKeySharesRequest::new(1, 1)
+            &openbao_sdk::sys::OperatorKeySharesRequest::new(1, 1)
                 .unwrap_or_else(|error| panic!("{error}")),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     let rekey = authenticated
         .sys()
-        .operator_rekey_update(&openbao::sys::OperatorKeyShareUpdateRequest::new(
+        .operator_rekey_update(&openbao_sdk::sys::OperatorKeyShareUpdateRequest::new(
             SecretString::from(["unseal-", "share"].concat()),
             rekey_operation_id,
         ))
@@ -16278,15 +16311,15 @@ async fn operator_ops_use_documented_paths_and_redact_material() {
 
     let rotate_status = authenticated
         .sys()
-        .operator_rotate_status(openbao::sys::OperatorRotateTarget::Root)
+        .operator_rotate_status(openbao_sdk::sys::OperatorRotateTarget::Root)
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     assert!(!rotate_status.started);
     authenticated
         .sys()
         .operator_rotate_start(
-            openbao::sys::OperatorRotateTarget::Root,
-            &openbao::sys::OperatorKeySharesRequest::new(1, 1)
+            openbao_sdk::sys::OperatorRotateTarget::Root,
+            &openbao_sdk::sys::OperatorKeySharesRequest::new(1, 1)
                 .unwrap_or_else(|error| panic!("{error}")),
         )
         .await
@@ -16294,8 +16327,8 @@ async fn operator_ops_use_documented_paths_and_redact_material() {
     let rotate = authenticated
         .sys()
         .operator_rotate_update(
-            openbao::sys::OperatorRotateTarget::Root,
-            &openbao::sys::OperatorKeyShareUpdateRequest::new(
+            openbao_sdk::sys::OperatorRotateTarget::Root,
+            &openbao_sdk::sys::OperatorKeyShareUpdateRequest::new(
                 SecretString::from(["unseal-", "share"].concat()),
                 rotate_operation_id,
             ),
@@ -16305,7 +16338,7 @@ async fn operator_ops_use_documented_paths_and_redact_material() {
     assert!(rotate.complete);
     authenticated
         .sys()
-        .operator_rotate_cancel(openbao::sys::OperatorRotateTarget::Root)
+        .operator_rotate_cancel(openbao_sdk::sys::OperatorRotateTarget::Root)
         .await
         .unwrap_or_else(|error| panic!("{error}"));
 
@@ -16489,7 +16522,7 @@ async fn system_0_14_operator_helpers_use_documented_paths_and_redact_material()
             .started
     );
     let root_start = sys
-        .operator_generate_root_start(&openbao::sys::OperatorTokenGenerationStartRequest::new())
+        .operator_generate_root_start(&openbao_sdk::sys::OperatorTokenGenerationStartRequest::new())
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(
@@ -16498,7 +16531,7 @@ async fn system_0_14_operator_helpers_use_documented_paths_and_redact_material()
     );
     assert!(!format!("{root_start:?}").contains("abcdefghijklmnopqr"));
     let root_update = sys
-        .operator_generate_root_update(&openbao::sys::OperatorKeyShareUpdateRequest::new(
+        .operator_generate_root_update(&openbao_sdk::sys::OperatorKeyShareUpdateRequest::new(
             SecretString::from("root-share"),
             root_nonce,
         ))
@@ -16513,7 +16546,7 @@ async fn system_0_14_operator_helpers_use_documented_paths_and_redact_material()
     );
     assert!(!format!("{root_update:?}").contains("BQcACwEDA0UbBQQYQBoAGxQc"));
     let decoded = sys
-        .operator_decode_token(&openbao::sys::DecodeTokenRequest::new(
+        .operator_decode_token(&openbao_sdk::sys::DecodeTokenRequest::new(
             root_update
                 .encoded_token
                 .clone()
@@ -16536,7 +16569,7 @@ async fn system_0_14_operator_helpers_use_documented_paths_and_redact_material()
     );
     let recovery_start = sys
         .operator_generate_recovery_token_start(
-            &openbao::sys::OperatorTokenGenerationStartRequest::new()
+            &openbao_sdk::sys::OperatorTokenGenerationStartRequest::new()
                 .with_pgp_key("pgp-public-key"),
         )
         .await
@@ -16546,10 +16579,12 @@ async fn system_0_14_operator_helpers_use_documented_paths_and_redact_material()
         Some("recovery-otp")
     );
     let recovery_update = sys
-        .operator_generate_recovery_token_update(&openbao::sys::OperatorKeyShareUpdateRequest::new(
-            SecretString::from("recovery-share"),
-            recovery_nonce,
-        ))
+        .operator_generate_recovery_token_update(
+            &openbao_sdk::sys::OperatorKeyShareUpdateRequest::new(
+                SecretString::from("recovery-share"),
+                recovery_nonce,
+            ),
+        )
         .await
         .unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(
@@ -16570,13 +16605,13 @@ async fn system_0_14_operator_helpers_use_documented_paths_and_redact_material()
             .started
     );
     sys.operator_rekey_recovery_key_start(
-        &openbao::sys::OperatorKeySharesRequest::new(1, 1)
+        &openbao_sdk::sys::OperatorKeySharesRequest::new(1, 1)
             .unwrap_or_else(|error| panic!("{error}")),
     )
     .await
     .unwrap_or_else(|error| panic!("{error}"));
     let rekey = sys
-        .operator_rekey_recovery_key_update(&openbao::sys::OperatorKeyShareUpdateRequest::new(
+        .operator_rekey_recovery_key_update(&openbao_sdk::sys::OperatorKeyShareUpdateRequest::new(
             SecretString::from("current-recovery-share"),
             rekey_nonce,
         ))
@@ -16612,7 +16647,7 @@ async fn system_0_14_operator_helpers_use_documented_paths_and_redact_material()
     );
     let verify = sys
         .operator_rekey_recovery_key_verify_update(
-            &openbao::sys::OperatorKeyShareUpdateRequest::new(
+            &openbao_sdk::sys::OperatorKeyShareUpdateRequest::new(
                 SecretString::from("new-recovery-share"),
                 verify_nonce,
             ),

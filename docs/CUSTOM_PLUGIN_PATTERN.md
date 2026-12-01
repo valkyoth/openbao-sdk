@@ -20,7 +20,7 @@ Recommended pattern:
 - pass relative `/v1` paths to `request_json`;
 - use `PluginMount` for mount validation and path construction;
 - model request and response bodies with `serde` structs;
-- use `openbao::SecretString` for every password, token, key, plaintext, or
+- use `openbao_sdk::SecretString` for every password, token, key, plaintext, or
   lease-like value;
 - hand-write `Debug` for request/response structs that contain secrets;
 - use `BoundedStringList` or `deserialize_bounded_string_vec` for returned
@@ -39,7 +39,7 @@ OpenBao plugin schemas are deployment-specific; a trait that only forwards to
 ```rust,no_run
 use core::fmt;
 
-use openbao::{
+use openbao_sdk::{
     Authenticated, Client, Empty, Method, PluginMount, ResponseEnvelope, Result, SecretString,
     deserialize_bounded_string_vec,
 };

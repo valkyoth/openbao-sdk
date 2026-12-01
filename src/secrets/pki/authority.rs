@@ -11,7 +11,7 @@ use super::*;
     doc = r#"
 Cross-sign CSR generation remains unavailable without operator operations:
 ```compile_fail
-use openbao::secrets::pki::{Pki, PkiGenerateIntermediateRequest, PkiSignatureOptions};
+use openbao_sdk::secrets::pki::{Pki, PkiGenerateIntermediateRequest, PkiSignatureOptions};
 async fn forbidden(pki: &Pki<'_>) {
     let _ = pki.cross_sign_intermediate_csr(
         &PkiGenerateIntermediateRequest::default(), &PkiSignatureOptions::default()

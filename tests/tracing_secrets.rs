@@ -20,7 +20,7 @@ use std::{
     thread,
 };
 
-use openbao::{Client, OpenBaoConfig, SecretString};
+use openbao_sdk::{Client, OpenBaoConfig, SecretString};
 use support::read_http_request_with_chunk_limit;
 
 #[derive(Clone)]
@@ -60,7 +60,7 @@ async fn oidc_authorization_tracing_redacts_url_and_device_code() {
     let response = client
         .jwt()
         .unwrap_or_else(|_| panic!("JWT mount failed"))
-        .oidc_auth_url(&openbao::auth::jwt::OidcAuthUrlRequest::device())
+        .oidc_auth_url(&openbao_sdk::auth::jwt::OidcAuthUrlRequest::device())
         .await
         .unwrap_or_else(|_| panic!("OIDC request failed"));
     tracing::debug!(?response, "OIDC response redaction regression");
@@ -183,7 +183,7 @@ async fn typed_transit_tracing_excludes_secret_material() {
     let encrypted = transit
         .encrypt(
             "trace-key-identifier",
-            &openbao::secrets::transit::TransitEncryptRequest::from_plaintext_bytes(
+            &openbao_sdk::secrets::transit::TransitEncryptRequest::from_plaintext_bytes(
                 b"trace-secret-raw",
             )
             .unwrap_or_else(|error| panic!("{error}")),
@@ -193,7 +193,7 @@ async fn typed_transit_tracing_excludes_secret_material() {
     let decrypted = transit
         .decrypt(
             "trace-key-identifier",
-            &openbao::secrets::transit::TransitDecryptRequest::new(encrypted.ciphertext),
+            &openbao_sdk::secrets::transit::TransitDecryptRequest::new(encrypted.ciphertext),
         )
         .await
         .unwrap_or_else(|error| panic!("{error}"));

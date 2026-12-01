@@ -132,7 +132,7 @@ check_grep 'contents: read' .github/workflows/openbao-current-compatibility.yml
 check_grep 'persist-credentials: false' .github/workflows/openbao-current-compatibility.yml
 check_grep 'runs-on: ubuntu-26.04' .github/workflows/openbao-current-compatibility.yml
 
-check_grep 'name = "openbao"' Cargo.toml
+check_grep 'name = "openbao-sdk"' Cargo.toml
 check_grep 'edition = "2024"' Cargo.toml
 check_grep 'rust-version = "1.90"' Cargo.toml
 check_grep '"/tests/package_smoke.rs"' Cargo.toml

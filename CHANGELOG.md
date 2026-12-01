@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+## 2.3.0
+
+- Rename the SDK package to `openbao-sdk`. The `openbao` package now
+  forwards the public API and Cargo features to the same implementation.
+
 ## 2.2.7
 
 - Update the primary Rust toolchain to 1.100.1; the MSRV remains 1.90.0.

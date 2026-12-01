@@ -15,7 +15,7 @@ independently of the selected OpenBao compatibility profile.
 Do not open a public issue for suspected vulnerabilities.
 
 Report privately through
-[GitHub Security Advisories](https://github.com/valkyoth/openbao-rust-crate/security/advisories/new)
+[GitHub Security Advisories](https://github.com/valkyoth/openbao-sdk/security/advisories/new)
 or contact the maintainers through the private channel listed in the
 repository profile.
 
@@ -85,9 +85,9 @@ The complete threat model, hardened deployment guidance, feature-specific
 controls, compatibility evidence rules, residual-memory analysis, and accepted
 limitations are maintained in the signed repository source:
 
-- [Security model and operational guidance](https://github.com/valkyoth/openbao-rust-crate/blob/v2.2.7/docs/SECURITY_MODEL.md)
-- [OpenBao compatibility threat model](https://github.com/valkyoth/openbao-rust-crate/blob/v2.2.7/docs/OPENBAO_COMPATIBILITY_THREAT_MODEL.md)
-- [Panic policy](https://github.com/valkyoth/openbao-rust-crate/blob/v2.2.7/docs/PANIC_POLICY.md)
+- [Security model and operational guidance](https://github.com/valkyoth/openbao-sdk/blob/v2.3.0/docs/SECURITY_MODEL.md)
+- [OpenBao compatibility threat model](https://github.com/valkyoth/openbao-sdk/blob/v2.3.0/docs/OPENBAO_COMPATIBILITY_THREAT_MODEL.md)
+- [Panic policy](https://github.com/valkyoth/openbao-sdk/blob/v2.3.0/docs/PANIC_POLICY.md)
 
 Review those documents before enabling any feature whose name ends in
 `-acknowledged` or deploying the SDK in a high-assurance environment.

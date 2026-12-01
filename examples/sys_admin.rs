@@ -1,13 +1,13 @@
 //! System policy and capability example.
 
-use openbao::{AclPolicyBuilder, Client, Result, SecretString};
+use openbao_sdk::{AclPolicyBuilder, Client, Result, SecretString};
 
 #[tokio::main]
 async fn main() -> Result<()> {
     let token = std::env::var("BAO_TOKEN")
         .map(SecretString::from)
         .map_err(|error| {
-            openbao::Error::InvalidHeader(format!(
+            openbao_sdk::Error::InvalidHeader(format!(
                 "BAO_TOKEN must be set for this example: {error}"
             ))
         })?;

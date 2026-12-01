@@ -1,6 +1,6 @@
 //! AppRole login example.
 
-use openbao::{Client, Result, SecretString};
+use openbao_sdk::{Client, Result, SecretString};
 
 #[tokio::main]
 async fn main() -> Result<()> {

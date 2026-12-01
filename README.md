@@ -6,22 +6,27 @@
 <div align="center">
   <a href="https://openbao.org/">OpenBao</a>
   ·
-  <a href="https://docs.rs/openbao">API Documentation</a>
+  <a href="https://docs.rs/openbao-sdk">API Documentation</a>
   ·
-  <a href="https://github.com/valkyoth/openbao-rust-crate/blob/main/docs/CURRENT_STATUS.md">Current Status</a>
+  <a href="https://github.com/valkyoth/openbao-sdk/blob/main/docs/CURRENT_STATUS.md">Current Status</a>
   ·
-  <a href="https://github.com/valkyoth/openbao-rust-crate/blob/main/docs/OPENBAO_API_COVERAGE.md">API Coverage</a>
+  <a href="https://github.com/valkyoth/openbao-sdk/blob/main/docs/OPENBAO_API_COVERAGE.md">API Coverage</a>
   ·
-  <a href="https://github.com/valkyoth/openbao-rust-crate/security">Security</a>
+  <a href="https://github.com/valkyoth/openbao-sdk/security">Security</a>
 </div>
 
 <br>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/valkyoth/openbao-rust-crate/v2.1.9/.github/images/openbao_rust_crate.webp" alt="OpenBao Rust crate overview">
+  <img src="https://raw.githubusercontent.com/valkyoth/openbao-sdk/v2.1.9/.github/images/openbao_rust_crate.webp" alt="OpenBao Rust crate overview">
 </p>
 
 # OpenBao Rust SDK
+
+This independently maintained SDK is now named `openbao-sdk`. Starting with
+2.3.0, the `openbao` package forwards to the same implementation. Existing
+users can keep their dependency and imports, or switch packages without
+source changes using `openbao = { package = "openbao-sdk", version = "2.3" }`.
 
 Secure, typed, async Rust SDK for
 [OpenBao](https://openbao.org/). The crate is designed for audited secret
@@ -34,9 +39,9 @@ reviewed database configurations also require encrypted service-side
 transport; the SDK validates both the client-to-OpenBao and configured
 OpenBao-to-backend boundaries.
 
-[API documentation](https://docs.rs/openbao) | [Source](https://github.com/valkyoth/openbao-rust-crate) | [Security](https://github.com/valkyoth/openbao-rust-crate/security) | [Releases](https://github.com/valkyoth/openbao-rust-crate/releases)
+[API documentation](https://docs.rs/openbao-sdk) | [Source](https://github.com/valkyoth/openbao-sdk) | [Security](https://github.com/valkyoth/openbao-sdk/security) | [Releases](https://github.com/valkyoth/openbao-sdk/releases)
 
-`2.2.7` retains the exact OpenBao `2.6.6` and `2.7.3` profiles added in `2.2.6`. The primary
+`2.3.0` retains the exact OpenBao `2.6.6` and `2.7.3` profiles added in `2.2.6`. The primary
 toolchain is Rust `1.100.1`; the MSRV remains `1.90.0`. The known upstream control-group
 single-use enforcement limitation remains present in OpenBao `2.7.2`; use the
 operational restrictions in the security documentation for affected workflows.
@@ -65,7 +70,7 @@ to the table.
 | `1.90.0` | Minimum supported Rust version; separately checked in CI. |
 | `1.91.0` through `1.100.0` | Within the supported range; not individually tested on every commit. |
 
-See the [2.2.7 release notes](https://github.com/valkyoth/openbao-rust-crate/blob/v2.2.7/release-notes/RELEASE_NOTES_2.2.7.md)
+See the [2.3.0 release notes](https://github.com/valkyoth/openbao-sdk/blob/v2.3.0/release-notes/RELEASE_NOTES_2.3.0.md)
 for maintenance changes and trust boundaries, the [2.2.1 release notes](release-notes/RELEASE_NOTES_2.2.1.md)
 for the OIDC secret-field migration and explicit limitations, and the
 [2.2.0 release notes](release-notes/RELEASE_NOTES_2.2.0.md) for migration changes. The
@@ -75,7 +80,7 @@ Clients without a compatibility policy retain the
 unverified 2.6.3 API contract. Select an explicit profile (preferably exact or
 automatic strict verification) to use 2.7 controls. LDAP auth/secrets, Kerberos
 and RADIUS on 2.7 additionally require `ExternalPluginSelection`; see the
-[plugin selection guide](https://github.com/valkyoth/openbao-rust-crate/blob/v2.2.7/docs/OPENBAO_EXTERNAL_PLUGINS.md).
+[plugin selection guide](https://github.com/valkyoth/openbao-sdk/blob/v2.3.0/docs/OPENBAO_EXTERNAL_PLUGINS.md).
 Selection asserts the deployment's installed artifact; it is not remote
 attestation. RADIUS still requires `radius-auth-acknowledged` and audited
 transport protection.
@@ -84,7 +89,7 @@ transport protection.
 
 ```toml
 [dependencies]
-openbao = "2.2.7"
+openbao-sdk = "2.3.0"
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
@@ -100,7 +105,7 @@ The environment constructor reads the supported `OPENBAO_*`, `BAO_*`, and
 first request.
 
 ```rust,no_run
-use openbao::{Client, Result};
+use openbao_sdk::{Client, Result};
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -115,7 +120,7 @@ Typed secret responses let applications select which fields require secret
 storage:
 
 ```rust,no_run
-use openbao::{Client, Result, SecretString};
+use openbao_sdk::{Client, Result, SecretString};
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -140,10 +145,10 @@ async fn main() -> Result<()> {
 
 Do not print or serialize secret values into diagnostics. `SecretString` and
 the crate's secret response types redact `Debug`, but exposing a secret remains
-an explicit application responsibility. In `2.1.7`, `openbao::SecretString`
+an explicit application responsibility. In `2.1.7`, `openbao_sdk::SecretString`
 is provided by `sanitization-secrecy` rather than the upstream `secrecy` crate.
 Code using the OpenBao re-export keeps the same imports; code passing a direct
-upstream `secrecy::SecretString` must migrate to `openbao::SecretString`.
+upstream `secrecy::SecretString` must migrate to `openbao_sdk::SecretString`.
 Transit request bodies and complete response accumulators use sanitizing
 SDK-owned storage, but this is not a complete process-memory-erasure guarantee.
 Shared HTTP chunks and serde_json, reqwest, Hyper, TLS, allocator, kernel, and
@@ -157,7 +162,7 @@ selection for normal deployments or an exact policy when the server release is
 pinned:
 
 ```rust,no_run
-use openbao::{
+use openbao_sdk::{
     Client, OpenBaoCompatibilityPolicy, OpenBaoConfig, OpenBaoVersion, Result,
 };
 
@@ -177,9 +182,9 @@ capability intersection.
 
 See the source documentation for the complete policy:
 
-- [server version selection](https://github.com/valkyoth/openbao-rust-crate/blob/main/docs/OPENBAO_VERSION_SELECTION.md);
-- [tested server matrix](https://github.com/valkyoth/openbao-rust-crate/blob/main/docs/OPENBAO_VERSION_SUPPORT_MATRIX.md);
-- [response compatibility](https://github.com/valkyoth/openbao-rust-crate/blob/main/docs/OPENBAO_RESPONSE_COMPATIBILITY.md).
+- [server version selection](https://github.com/valkyoth/openbao-sdk/blob/main/docs/OPENBAO_VERSION_SELECTION.md);
+- [tested server matrix](https://github.com/valkyoth/openbao-sdk/blob/main/docs/OPENBAO_VERSION_SUPPORT_MATRIX.md);
+- [response compatibility](https://github.com/valkyoth/openbao-sdk/blob/main/docs/OPENBAO_RESPONSE_COMPATIBILITY.md).
 
 ## Coverage
 
@@ -205,9 +210,9 @@ builds while retaining typed support for reviewed operator tooling.
 
 Detailed inventories:
 
-- [current capability status](https://github.com/valkyoth/openbao-rust-crate/blob/main/docs/CURRENT_STATUS.md);
-- [API coverage](https://github.com/valkyoth/openbao-rust-crate/blob/main/docs/OPENBAO_API_COVERAGE.md);
-- [custom plugin pattern](https://github.com/valkyoth/openbao-rust-crate/blob/main/docs/CUSTOM_PLUGIN_PATTERN.md).
+- [current capability status](https://github.com/valkyoth/openbao-sdk/blob/main/docs/CURRENT_STATUS.md);
+- [API coverage](https://github.com/valkyoth/openbao-sdk/blob/main/docs/OPENBAO_API_COVERAGE.md);
+- [custom plugin pattern](https://github.com/valkyoth/openbao-sdk/blob/main/docs/CUSTOM_PLUGIN_PATTERN.md).
 
 ## Feature Selection
 
@@ -231,7 +236,7 @@ Important non-default features include:
 
 Several protocol-specific features have matching `-acknowledged` gates. Cargo
 will reject incomplete high-risk feature combinations at compile time. Review
-the [complete feature list](https://docs.rs/crate/openbao/latest/features) and
+the [complete feature list](https://docs.rs/crate/openbao-sdk/latest/features) and
 the detailed security model before enabling one.
 
 ## Security
@@ -260,7 +265,7 @@ Other request and response secrets are not automatically locked by the
 core dumps, swap, memory-lock quotas, TLS termination, and feature selection.
 
 Read [`SECURITY.md`](SECURITY.md) for reporting and baseline policy. The
-[detailed security model](https://github.com/valkyoth/openbao-rust-crate/blob/main/docs/SECURITY_MODEL.md)
+[detailed security model](https://github.com/valkyoth/openbao-sdk/blob/main/docs/SECURITY_MODEL.md)
 records feature-specific controls, residual risks, and hardened deployment
 guidance.
 
@@ -269,20 +274,20 @@ guidance.
 The repository contains compiled examples rather than duplicating dozens of
 unchecked Markdown programs:
 
-- [environment client](https://github.com/valkyoth/openbao-rust-crate/blob/main/examples/from_env.rs);
-- [KV v2](https://github.com/valkyoth/openbao-rust-crate/blob/main/examples/kv2.rs);
-- [AppRole login](https://github.com/valkyoth/openbao-rust-crate/blob/main/examples/approle.rs);
-- [exact OpenBao 2.2 profile](https://github.com/valkyoth/openbao-rust-crate/blob/main/examples/openbao_2_2.rs);
-- [admin bootstrap](https://github.com/valkyoth/openbao-rust-crate/blob/main/examples/bootstrap.rs);
-- [system administration](https://github.com/valkyoth/openbao-rust-crate/blob/main/examples/sys_admin.rs).
+- [environment client](https://github.com/valkyoth/openbao-sdk/blob/main/examples/from_env.rs);
+- [KV v2](https://github.com/valkyoth/openbao-sdk/blob/main/examples/kv2.rs);
+- [AppRole login](https://github.com/valkyoth/openbao-sdk/blob/main/examples/approle.rs);
+- [exact OpenBao 2.2 profile](https://github.com/valkyoth/openbao-sdk/blob/main/examples/openbao_2_2.rs);
+- [admin bootstrap](https://github.com/valkyoth/openbao-sdk/blob/main/examples/bootstrap.rs);
+- [system administration](https://github.com/valkyoth/openbao-sdk/blob/main/examples/sys_admin.rs).
 
 Additional repository documentation:
 
-- [migration guide](https://github.com/valkyoth/openbao-rust-crate/blob/main/docs/MIGRATION_GUIDE.md);
-- [API stability audit](https://github.com/valkyoth/openbao-rust-crate/blob/main/docs/API_STABILITY_AUDIT.md);
-- [panic policy](https://github.com/valkyoth/openbao-rust-crate/blob/main/docs/PANIC_POLICY.md);
-- [Kani proofs](https://github.com/valkyoth/openbao-rust-crate/blob/main/kani/README.md);
-- [release plan](https://github.com/valkyoth/openbao-rust-crate/blob/main/docs/RELEASE_PLAN.md).
+- [migration guide](https://github.com/valkyoth/openbao-sdk/blob/main/docs/MIGRATION_GUIDE.md);
+- [API stability audit](https://github.com/valkyoth/openbao-sdk/blob/main/docs/API_STABILITY_AUDIT.md);
+- [panic policy](https://github.com/valkyoth/openbao-sdk/blob/main/docs/PANIC_POLICY.md);
+- [Kani proofs](https://github.com/valkyoth/openbao-sdk/blob/main/kani/README.md);
+- [release plan](https://github.com/valkyoth/openbao-sdk/blob/main/docs/RELEASE_PLAN.md).
 
 ## Development And Releases
 
@@ -299,7 +304,7 @@ scripts/checks.sh
 Every release additionally requires version-locked OpenBao integration,
 package verification, a reviewed pentest report, and the matching release
 gate. Release history is recorded in [`CHANGELOG.md`](CHANGELOG.md) and
-[GitHub releases](https://github.com/valkyoth/openbao-rust-crate/releases).
+[GitHub releases](https://github.com/valkyoth/openbao-sdk/releases).
 
 ## License
 

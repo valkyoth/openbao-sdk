@@ -99,7 +99,7 @@ def build(*, normal=False):
                                "--message-format=json-render-diagnostics"], root, env, capture=True)
         rows = [json.loads(line) for line in messages.splitlines() if line.strip()]
         binaries = [row["executable"] for row in rows if row.get("reason") == "compiler-artifact"
-                    and row.get("executable") and row.get("target", {}).get("name") == "openbao"
+                    and row.get("executable") and row.get("target", {}).get("name") == "openbao_sdk"
                     and row.get("profile", {}).get("test") is True]
         fixture.require(len(binaries) == 1)
     fixture.require(before == input_hashes())

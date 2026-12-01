@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::error::Error;
 use std::io;
 
-use openbao::{
+use openbao_sdk::{
     OpenBaoCapabilityAvailability, OpenBaoCapabilityProfile, OpenBaoOperationDisposition,
     OpenBaoVersion,
 };

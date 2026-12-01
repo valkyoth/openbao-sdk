@@ -1,6 +1,6 @@
 //! Environment-based authenticated client example.
 
-use openbao::{Client, Result};
+use openbao_sdk::{Client, Result};
 
 #[tokio::main]
 async fn main() -> Result<()> {

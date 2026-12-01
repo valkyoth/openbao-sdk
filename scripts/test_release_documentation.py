@@ -18,7 +18,7 @@ class ReleaseDocumentationTests(unittest.TestCase):
         check.validate(self.package, self.documents, self.notes)
 
     def test_stale_installation_and_release_link(self):
-        for fragment in (f'openbao = "{self.package["version"]}"',
+        for fragment in (f'openbao-sdk = "{self.package["version"]}"',
                          f'blob/v{self.package["version"]}/release-notes/'):
             documents = copy.deepcopy(self.documents)
             documents["README.md"] = documents["README.md"].replace(fragment, "obsolete")

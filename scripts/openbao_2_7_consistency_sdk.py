@@ -42,7 +42,7 @@ def binary_hash(binary, uid, *, candidate=False):
     binary = Path(binary)
     directory = "target/candidate-sdk/debug/deps" if candidate else "target/debug/deps"
     server.require(binary.is_absolute() and binary.parent == ROOT / directory
-                   and re.fullmatch(r"openbao-[0-9a-f]{16}", binary.name) is not None)
+                   and re.fullmatch(r"openbao_sdk-[0-9a-f]{16}", binary.name) is not None)
     metadata = binary.lstat()
     server.require(stat.S_ISREG(metadata.st_mode) and metadata.st_uid == uid
                    and metadata.st_mode & 0o111 and not metadata.st_mode & 0o022)
@@ -61,7 +61,7 @@ class FrozenBinary:
         path = Path(path)
         directory = "target/candidate-sdk/debug/deps" if candidate else "target/debug/deps"
         server.require(path.is_absolute() and path.parent == ROOT / directory
-                       and re.fullmatch(r"openbao-[0-9a-f]{16}", path.name) is not None)
+                       and re.fullmatch(r"openbao_sdk-[0-9a-f]{16}", path.name) is not None)
         self.fd = None
         self.uid, self.candidate = uid, candidate
         source = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)

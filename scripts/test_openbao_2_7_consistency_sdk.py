@@ -21,7 +21,7 @@ class SdkFixtureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch.object(subject, "ROOT", Path(directory)):
             parent = Path(directory) / "target/debug/deps"
             parent.mkdir(parents=True)
-            path = parent / "openbao-0123456789abcdef"
+            path = parent / "openbao_sdk-0123456789abcdef"
             path.write_bytes(Path("/bin/sh").read_bytes())
             path.chmod(0o755)
             frozen = subject.FrozenBinary(path, os.getuid())
@@ -40,7 +40,7 @@ class SdkFixtureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch.object(subject, "ROOT", Path(directory)):
             parent = Path(directory) / "target/debug/deps"
             parent.mkdir(parents=True)
-            path = parent / "openbao-0123456789abcdef"
+            path = parent / "openbao_sdk-0123456789abcdef"
             original = Path("/usr/bin/true").read_bytes()
             path.write_bytes(original)
             path.chmod(0o755)
@@ -63,7 +63,7 @@ class SdkFixtureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch.object(subject, "ROOT", Path(directory)):
             parent = Path(directory) / "target/debug/deps"
             parent.mkdir(parents=True)
-            path = parent / "openbao-0123456789abcdef"
+            path = parent / "openbao_sdk-0123456789abcdef"
             os.mkfifo(path)
             with self.assertRaises(subject.server.harness.HarnessError): subject.FrozenBinary(path, os.getuid())
             path.unlink()
@@ -111,7 +111,7 @@ class SdkFixtureTests(unittest.TestCase):
             with self.assertRaises(subject.server.snapshots.SnapshotError): evidence.verify()
 
     def test_binary_location_type_and_permissions(self):
-        binary = subject.ROOT / "target/debug/deps/openbao-0123456789abcdef"
+        binary = subject.ROOT / "target/debug/deps/openbao_sdk-0123456789abcdef"
         with patch.object(Path, "lstat", return_value=SimpleNamespace(st_mode=0o100755, st_uid=1000)), \
              patch.object(subject.server.snapshots, "read_regular_file", return_value=b"test"):
             self.assertEqual(subject.binary_hash(binary, 1000), subject.server.snapshots.sha256(b"test"))
@@ -119,7 +119,7 @@ class SdkFixtureTests(unittest.TestCase):
             self.assertEqual(subject.binary_hash(candidate, 1000, candidate=True), subject.server.snapshots.sha256(b"test"))
             with self.assertRaises(subject.server.harness.HarnessError): subject.binary_hash(candidate, 1000)
             with self.assertRaises(subject.server.harness.HarnessError): subject.binary_hash(binary, 1000, candidate=True)
-            for value in (Path("relative"), Path("/tmp/openbao-0123456789abcdef"), binary.with_name("other")):
+            for value in (Path("relative"), Path("/tmp/openbao_sdk-0123456789abcdef"), binary.with_name("other")):
                 with self.assertRaises(subject.server.harness.HarnessError): subject.binary_hash(value, 1000)
         for mode, uid in ((0o120755, 1000), (0o100777, 1000), (0o100644, 1000), (0o100755, 0)):
             with patch.object(Path, "lstat", return_value=SimpleNamespace(st_mode=mode, st_uid=uid)):

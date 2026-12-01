@@ -73,7 +73,7 @@ def build(*, normal=False):
             root, env, capture=True)
         rows = [json.loads(line) for line in messages.splitlines() if line.strip()]
         binaries = [row["executable"] for row in rows if row.get("reason") == "compiler-artifact"
-            and row.get("executable") and row.get("target", {}).get("name") == "openbao"
+            and row.get("executable") and row.get("target", {}).get("name") == "openbao_sdk"
             and row.get("profile", {}).get("test") is True]
         require(len(binaries) == 1)
     require(before == input_hashes())

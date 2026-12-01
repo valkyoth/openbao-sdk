@@ -49,7 +49,8 @@ def run(command, destination, env, *, capture=False):
 
 def source_inputs():
     paths = ["Cargo.toml", "Cargo.lock", "build.rs", "rust-toolchain.toml", "README.md",
-             f"tests/{TEST}.rs"]
+             f"tests/{TEST}.rs", "crates/openbao/Cargo.toml",
+             "crates/openbao/src/lib.rs", "crates/openbao/README.md"]
     paths.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src").rglob("*.rs")))
     values = {}
     total = 0
@@ -144,7 +145,7 @@ def main(build_backup=False):
                 artifacts = [json.loads(line) for line in messages.splitlines() if line.strip()]
                 binaries = [Path(item["executable"]) for item in artifacts
                             if item.get("reason") == "compiler-artifact" and item.get("executable")
-                            and item.get("target", {}).get("name") == "openbao"
+                            and item.get("target", {}).get("name") == "openbao_sdk"
                             and item.get("profile", {}).get("test") is True]
                 if len(binaries) != 1:
                     raise registry.RegistryError("candidate backup binary inventory changed")

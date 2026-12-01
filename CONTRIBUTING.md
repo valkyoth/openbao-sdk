@@ -41,10 +41,13 @@ Before adding a dependency:
 
 ## Release Rules
 
-Use `bash scripts/package_cargo.sh package --locked` to verify the archive
-and `bash scripts/package_cargo.sh publish --locked` when publishing. The
-wrapper omits only Cargo's notices for the six repository-only integration
-test targets. The packaged smoke test and all other diagnostics remain visible.
+The release gate verifies both archives, including old- and new-name consumers.
+After release approval, publish the implementation first with
+`bash scripts/package_cargo.sh publish --locked -p openbao-sdk`. Confirm that
+the exact version resolves from crates.io before running
+`bash scripts/package_cargo.sh publish --locked -p openbao` for the shim.
+Do not yank old versions. Keep both versions and the shim's exact dependency
+in sync.
 
 Every release must have:
 

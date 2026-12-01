@@ -53,7 +53,7 @@ stage_binary() {
   [[ $mode == normal ]] || target+=/candidate-sdk
   # Builders emit either a bare executable path or a labelled path.
   local -a paths
-  mapfile -t paths < <(sed -nE 's/^(.*binary: )?(\/.*\/openbao-[0-9a-f]{16})$/\2/p' "$dir/$label-build.log")
+  mapfile -t paths < <(sed -nE 's/^(.*binary: )?(\/.*\/openbao_sdk-[0-9a-f]{16})$/\2/p' "$dir/$label-build.log")
   if (( ${#paths[@]} != 1 )); then return 1; fi
   binary=${paths[0]}
   if [[ ! -f $binary || ! -O $binary || ! -x $binary || $(realpath -e "$binary") != "$binary" ||
@@ -63,7 +63,7 @@ stage_binary() {
   # Cargo can emit only build/.../out on a clean target.
   mkdir -p -m 700 -- "$target/debug/deps" || return 1
   [[ $(realpath -e "$target/debug/deps") == "$target/debug/deps" && -O $target/debug/deps ]] || return 1
-  dest=$target/debug/deps/openbao-${hash:0:16}
+  dest=$target/debug/deps/openbao_sdk-${hash:0:16}
   if [[ ! -e $dest ]]; then
     ln -- "$binary" "$dest" || return 1
   fi

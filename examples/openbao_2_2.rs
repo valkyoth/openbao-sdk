@@ -1,6 +1,6 @@
 //! Exact OpenBao 2.2.0 verified-client example.
 
-use openbao::{
+use openbao_sdk::{
     Client, Error, OpenBaoCompatibilityPolicy, OpenBaoCompatibilityStatus, OpenBaoConfig,
     OpenBaoVersion, Result, SecretString,
 };

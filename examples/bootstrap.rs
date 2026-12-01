@@ -2,9 +2,9 @@
 
 use std::collections::BTreeMap;
 
-use openbao::auth::token::TokenCreateRequest;
-use openbao::bootstrap::AdminBootstrap;
-use openbao::{AclCapability, AclPolicyBuilder, Client, Result, SecretString};
+use openbao_sdk::auth::token::TokenCreateRequest;
+use openbao_sdk::bootstrap::AdminBootstrap;
+use openbao_sdk::{AclCapability, AclPolicyBuilder, Client, Result, SecretString};
 
 #[tokio::main]
 async fn main() -> Result<()> {

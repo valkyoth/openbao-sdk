@@ -31,7 +31,7 @@ impl RenewalHint {
     /// ```
     /// use std::time::Duration;
     ///
-    /// let hint = openbao::RenewalHint::from_ttl(3600, true);
+    /// let hint = openbao_sdk::RenewalHint::from_ttl(3600, true);
     /// assert_eq!(hint.sleep_before_renew, Some(Duration::from_secs(2400)));
     /// assert_eq!(hint.increment.as_deref(), Some("3600s"));
     /// assert_eq!(hint.increment_seconds, Some(3600));
@@ -66,8 +66,8 @@ impl RenewalHint {
 /// ```
 /// use std::time::Duration;
 ///
-/// assert_eq!(openbao::duration_to_bao_string(Duration::from_secs(90)), "1m30s");
-/// assert_eq!(openbao::duration_to_bao_string(Duration::from_millis(1)), "1s");
+/// assert_eq!(openbao_sdk::duration_to_bao_string(Duration::from_secs(90)), "1m30s");
+/// assert_eq!(openbao_sdk::duration_to_bao_string(Duration::from_millis(1)), "1s");
 /// ```
 #[must_use]
 pub fn duration_to_bao_string(duration: Duration) -> String {

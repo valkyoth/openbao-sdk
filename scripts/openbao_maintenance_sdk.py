@@ -75,7 +75,7 @@ def build(*, prepare_inputs=None, features=FEATURES, tests=None, hashes=input_ha
             root, builder.build_environment(root), capture=True)
         binaries = [Path(item["executable"]) for item in map(json.loads, messages.splitlines())
                     if item.get("reason") == "compiler-artifact" and item.get("executable")
-                    and item.get("target", {}).get("name") == "openbao" and item.get("profile", {}).get("test")]
+                    and item.get("target", {}).get("name") == "openbao_sdk" and item.get("profile", {}).get("test")]
         patch.require(len(binaries) == 1)
     patch.require(before == hashes())
     # Cargo artifact layouts vary. Publish a content-addressed copy without
@@ -90,7 +90,7 @@ def build(*, prepare_inputs=None, features=FEATURES, tests=None, hashes=input_ha
         stage.flush()
         os.fchmod(stage.fileno(), 0o555)
         digest = base.sha256(base.read_regular_file(Path(stage.name), 256 * 1024 * 1024))
-        target = directory / ("openbao-" + digest[:16])
+        target = directory / ("openbao_sdk-" + digest[:16])
         try:
             os.link(stage.name, target)
         except FileExistsError:

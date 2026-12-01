@@ -1,12 +1,17 @@
 # Current Capability Status
 
 This document contains the detailed capability inventory for the current
-`openbao` release line. For installation and first-use examples, start with
+`openbao-sdk` release line. For installation and first-use examples, start with
 the [README](../README.md). For endpoint-level classifications, see
 [OpenBao API Coverage](OPENBAO_API_COVERAGE.md) and the generated
 [exact-version support matrix](OPENBAO_VERSION_SUPPORT_MATRIX.md).
 
 ## Release Snapshot
+
+### SDK 2.3.0
+
+The package rename preserves the 2.2.7 compatibility matrix. The old
+`openbao` package forwards features and types to `openbao-sdk`.
 
 ### SDK 2.2.7
 

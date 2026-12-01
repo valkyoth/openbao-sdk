@@ -583,7 +583,7 @@ fn empty_secret() -> SecretString {
 /// # use serde::Deserialize;
 /// #[derive(Deserialize)]
 /// struct PluginList {
-///     #[serde(default, deserialize_with = "openbao::deserialize_bounded_string_vec")]
+///     #[serde(default, deserialize_with = "openbao_sdk::deserialize_bounded_string_vec")]
 ///     keys: Vec<String>,
 /// }
 /// ```

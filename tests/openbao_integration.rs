@@ -14,7 +14,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use openbao::{Client, OpenBaoCompatibilityPolicy, OpenBaoConfig, OpenBaoVersion};
+use openbao_sdk::{Client, OpenBaoCompatibilityPolicy, OpenBaoConfig, OpenBaoVersion};
 #[cfg(feature = "operator-ops")]
 use openssl::{hash::MessageDigest, pkey::PKey, rsa::Rsa, sign::Signer};
 use reqwest::Certificate;
@@ -76,10 +76,10 @@ impl IntegrationEnv {
         self,
     ) -> Result<
         (
-            openbao::Client<openbao::Authenticated>,
-            openbao::Client<openbao::Unauthenticated>,
+            openbao_sdk::Client<openbao_sdk::Authenticated>,
+            openbao_sdk::Client<openbao_sdk::Unauthenticated>,
         ),
-        openbao::Error,
+        openbao_sdk::Error,
     > {
         let version = self.expected_version.parse::<OpenBaoVersion>()?;
         let policy = OpenBaoCompatibilityPolicy::exact(version)?;
@@ -161,7 +161,7 @@ async fn real_openbao_default_feature_flow() -> Result<(), Box<dyn std::error::E
 }
 
 async fn cleanup_flow(
-    client: &Client<openbao::Authenticated>,
+    client: &Client<openbao_sdk::Authenticated>,
     kv1_mount: &str,
     kv2_mount: &str,
     auth_mount: &str,
@@ -264,8 +264,8 @@ struct OpenBao26Flow<'a> {
 #[cfg(feature = "operator-ops")]
 async fn run_2_6_flow(
     clients: (
-        &Client<openbao::Authenticated>,
-        &Client<openbao::Unauthenticated>,
+        &Client<openbao_sdk::Authenticated>,
+        &Client<openbao_sdk::Unauthenticated>,
     ),
     flow: OpenBao26Flow<'_>,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -286,7 +286,7 @@ async fn run_2_6_flow(
     assert!(!client.sys().operator_generate_root_status().await?.started);
     let started = client
         .sys()
-        .operator_generate_root_start(&openbao::sys::OperatorTokenGenerationStartRequest::new())
+        .operator_generate_root_start(&openbao_sdk::sys::OperatorTokenGenerationStartRequest::new())
         .await?;
     assert!(started.status.started);
     assert!(started.otp.is_some());
@@ -298,7 +298,7 @@ async fn run_2_6_flow(
         .sys()
         .create_sealable_namespace(
             namespace,
-            &openbao::sys::SealableNamespaceRequest::new(1, 1)?,
+            &openbao_sdk::sys::SealableNamespaceRequest::new(1, 1)?,
         )
         .await?;
     assert_eq!(creation.key_threshold, 1);
@@ -320,7 +320,7 @@ async fn run_2_6_flow(
     );
 
     eprintln!("OpenBao integration stage: workflow");
-    let definition = openbao::sys::WorkflowWriteRequest::new(SecretString::from(format!(
+    let definition = openbao_sdk::sys::WorkflowWriteRequest::new(SecretString::from(format!(
         "flow \"read\" {{ request \"secret\" {{ operation = \"read\" path = \"{kv1_mount}/app/config\" }} }}"
     )))?;
     eprintln!("OpenBao integration stage: workflow-write");
@@ -339,14 +339,14 @@ async fn run_2_6_flow(
     eprintln!("OpenBao integration stage: workflow-execute");
     let _ = client
         .sys()
-        .execute_workflow(workflow, &openbao::sys::WorkflowData::empty())
+        .execute_workflow(workflow, &openbao_sdk::sys::WorkflowData::empty())
         .await?;
 
     #[cfg(feature = "unauthenticated-workflows")]
     if matches!(expected_version, "2.6.2" | "2.6.3") {
         eprintln!("OpenBao integration stage: workflow-unauthenticated-regression");
         let unauthenticated_name = format!("{workflow}-unauthed");
-        let request = openbao::sys::WorkflowWriteRequest::new(SecretString::from(
+        let request = openbao_sdk::sys::WorkflowWriteRequest::new(SecretString::from(
             "flow \"check\" { request \"status\" { operation = \"read\" path = \"sys/seal-status\" } }",
         ))?
         .allow_unauthenticated(true);
@@ -358,7 +358,7 @@ async fn run_2_6_flow(
             .sys()
             .execute_unauthenticated_workflow(
                 &unauthenticated_name,
-                &openbao::sys::WorkflowData::empty(),
+                &openbao_sdk::sys::WorkflowData::empty(),
             )
             .await?;
 
@@ -370,7 +370,7 @@ async fn run_2_6_flow(
             .userpass_admin_at(userpass_mount)?
             .write_user(
                 &internal_user,
-                &openbao::auth::userpass::UserpassUserRequest::new(SecretString::from(
+                &openbao_sdk::auth::userpass::UserpassUserRequest::new(SecretString::from(
                     internal_password.clone(),
                 )),
             )
@@ -406,7 +406,7 @@ output {
         .replace("INTEGRATION_USER", &internal_user)
         .replace("INTEGRATION_PASSWORD", &internal_password);
         let internal_request =
-            openbao::sys::WorkflowWriteRequest::new(SecretString::from(internal_definition))?
+            openbao_sdk::sys::WorkflowWriteRequest::new(SecretString::from(internal_definition))?
                 .allow_unauthenticated(true);
         client
             .sys()
@@ -414,7 +414,10 @@ output {
             .await?;
         let blocked = unauthenticated
             .sys()
-            .execute_unauthenticated_workflow(&internal_name, &openbao::sys::WorkflowData::empty())
+            .execute_unauthenticated_workflow(
+                &internal_name,
+                &openbao_sdk::sys::WorkflowData::empty(),
+            )
             .await;
         // OpenBao 2.6.2 maps the core's internal-operation rejection to HTTP 500
         // at the workflow boundary. Require that exact result after proving both
@@ -432,7 +435,7 @@ output {
         .sys()
         .enable_auth_method(
             jwt_mount,
-            &openbao::sys::AuthEnableRequest {
+            &openbao_sdk::sys::AuthEnableRequest {
                 backend_type: "jwt".to_owned(),
                 description: Some("openbao crate 2.6 integration test".to_owned()),
                 config: None,
@@ -443,24 +446,24 @@ output {
     let jwt = client.jwt_admin_at(jwt_mount)?;
     let (public_key, accepted_jwt, missing_audience_jwt) = signed_integration_jwts()?;
     eprintln!("OpenBao integration stage: jwt-cel-configure");
-    jwt.configure(&openbao::auth::jwt::JwtConfig {
+    jwt.configure(&openbao_sdk::auth::jwt::JwtConfig {
         jwt_validation_pubkeys: vec![public_key],
         bound_issuer: Some("openbao-rust-integration".to_owned()),
         jwt_supported_algs: vec!["RS256".to_owned()],
-        ..openbao::auth::jwt::JwtConfig::default()
+        ..openbao_sdk::auth::jwt::JwtConfig::default()
     })
     .await?;
-    let role = openbao::auth::jwt::JwtCelRoleRequest::new(openbao::auth::jwt::JwtCelProgram::new(
+    let role = openbao_sdk::auth::jwt::JwtCelRoleRequest::new(openbao_sdk::auth::jwt::JwtCelProgram::new(
         "claims.iss == 'openbao-rust-integration' && claims.sub == 'integration-client' && 'openbao-rust-integration' in claims.aud ? pb.Auth{display_name: 'integration-client'} : false",
     )?)
     .acknowledge_claim_validation(
-        openbao::auth::jwt::JwtCelClaimValidationAcknowledgement::all_authorization_claims_are_constrained_in_cel(),
+        openbao_sdk::auth::jwt::JwtCelClaimValidationAcknowledgement::all_authorization_claims_are_constrained_in_cel(),
     );
     let mut role = role;
     role.bound_audiences = vec!["openbao-rust-integration".to_owned()];
-    role.clock_skew_leeway = Some(openbao::auth::jwt::JwtLeeway::seconds(17));
-    role.expiration_leeway = Some(openbao::auth::jwt::JwtLeeway::seconds(23));
-    role.not_before_leeway = Some(openbao::auth::jwt::JwtLeeway::seconds(29));
+    role.clock_skew_leeway = Some(openbao_sdk::auth::jwt::JwtLeeway::seconds(17));
+    role.expiration_leeway = Some(openbao_sdk::auth::jwt::JwtLeeway::seconds(23));
+    role.not_before_leeway = Some(openbao_sdk::auth::jwt::JwtLeeway::seconds(29));
     eprintln!("OpenBao integration stage: jwt-cel-write");
     assert_eq!(jwt.write_cel_role("service", &role).await?.name, "service");
     if matches!(expected_version, "2.6.1" | "2.6.2" | "2.6.3") {
@@ -468,11 +471,11 @@ output {
         let patched = jwt
             .patch_cel_role_acknowledged(
                 "service",
-                &openbao::auth::jwt::JwtCelRolePatch {
+                &openbao_sdk::auth::jwt::JwtCelRolePatch {
                     message: Some("patched without dropping constraints".to_owned()),
-                    ..openbao::auth::jwt::JwtCelRolePatch::default()
+                    ..openbao_sdk::auth::jwt::JwtCelRolePatch::default()
                 },
-                openbao::auth::jwt::JwtCelClaimValidationAcknowledgement::all_authorization_claims_are_constrained_in_cel(),
+                openbao_sdk::auth::jwt::JwtCelClaimValidationAcknowledgement::all_authorization_claims_are_constrained_in_cel(),
             )
             .await?;
         assert_eq!(
@@ -481,15 +484,15 @@ output {
         );
         assert_eq!(
             patched.clock_skew_leeway,
-            Some(openbao::auth::jwt::JwtLeeway::seconds(17))
+            Some(openbao_sdk::auth::jwt::JwtLeeway::seconds(17))
         );
         assert_eq!(
             patched.expiration_leeway,
-            Some(openbao::auth::jwt::JwtLeeway::seconds(23))
+            Some(openbao_sdk::auth::jwt::JwtLeeway::seconds(23))
         );
         assert_eq!(
             patched.not_before_leeway,
-            Some(openbao::auth::jwt::JwtLeeway::seconds(29))
+            Some(openbao_sdk::auth::jwt::JwtLeeway::seconds(29))
         );
     }
     eprintln!("OpenBao integration stage: jwt-cel-read-list");
@@ -519,17 +522,17 @@ output {
     );
 
     eprintln!("OpenBao integration stage: userpass-password-hash");
-    let first_hash = openbao::auth::userpass::UserpassPasswordHash::bcrypt(SecretString::from(
-        format!("$2b$10${}", "A".repeat(53)),
-    ))?;
-    let second_hash = openbao::auth::userpass::UserpassPasswordHash::bcrypt(SecretString::from(
-        format!("$2b$10${}", "B".repeat(53)),
-    ))?;
+    let first_hash = openbao_sdk::auth::userpass::UserpassPasswordHash::bcrypt(
+        SecretString::from(format!("$2b$10${}", "A".repeat(53))),
+    )?;
+    let second_hash = openbao_sdk::auth::userpass::UserpassPasswordHash::bcrypt(
+        SecretString::from(format!("$2b$10${}", "B".repeat(53))),
+    )?;
     let userpass = client.userpass_admin_at(userpass_mount)?;
     userpass
         .write_hashed_user(
             hashed_user,
-            &openbao::auth::userpass::UserpassHashedUserRequest::new(first_hash),
+            &openbao_sdk::auth::userpass::UserpassHashedUserRequest::new(first_hash),
         )
         .await?;
     let _ = userpass.read_user(hashed_user).await?;
@@ -540,7 +543,7 @@ output {
     if expected_version == "2.6.3" {
         eprintln!("OpenBao integration stage: canonical-userpass-acl");
         let policy = format!("{policy_name}-canonical");
-        client.sys().write_policy(&policy, &openbao::sys::PolicyWriteRequest {
+        client.sys().write_policy(&policy, &openbao_sdk::sys::PolicyWriteRequest {
             policy: format!(
                 "path \"auth/{userpass_mount}/users/*\" {{ capabilities = [\"read\"] }}\npath \"auth/{userpass_mount}/users/{hashed_user}\" {{ capabilities = [\"deny\"] }}"
             ),
@@ -548,7 +551,7 @@ output {
         }).await?;
         let token = client
             .token()
-            .create(&openbao::auth::token::TokenCreateRequest {
+            .create(&openbao_sdk::auth::token::TokenCreateRequest {
                 policies: vec![policy.clone()],
                 no_default_policy: Some(true),
                 ttl: Some("60s".to_owned()),
@@ -584,9 +587,9 @@ output {
             .sys()
             .patch_policy(
                 policy_name,
-                &openbao::sys::PolicyPatchRequest {
+                &openbao_sdk::sys::PolicyPatchRequest {
                     cas_required: Some(true),
-                    ..openbao::sys::PolicyPatchRequest::new()
+                    ..openbao_sdk::sys::PolicyPatchRequest::new()
                 },
             )
             .await?;
@@ -606,7 +609,7 @@ output {
         transit
             .create_key(
                 "sensitive-buffer-regression",
-                &openbao::secrets::transit::TransitCreateKeyRequest::default(),
+                &openbao_sdk::secrets::transit::TransitCreateKeyRequest::default(),
             )
             .await?;
         transit.rotate_key("sensitive-buffer-regression").await?;
@@ -615,13 +618,15 @@ output {
         let current = transit
             .encrypt(
                 "sensitive-buffer-regression",
-                &openbao::secrets::transit::TransitEncryptRequest::from_plaintext_bytes(plaintext)?
-                    .with_associated_data_bytes(associated_data)?,
+                &openbao_sdk::secrets::transit::TransitEncryptRequest::from_plaintext_bytes(
+                    plaintext,
+                )?
+                .with_associated_data_bytes(associated_data)?,
             )
             .await?;
         assert_eq!(current.key_version, Some(2));
         let mut encrypt_request =
-            openbao::secrets::transit::TransitEncryptRequest::from_plaintext_bytes(plaintext)?
+            openbao_sdk::secrets::transit::TransitEncryptRequest::from_plaintext_bytes(plaintext)?
                 .with_associated_data_bytes(associated_data)?;
         encrypt_request.key_version = Some(1);
         let encrypted = transit
@@ -631,7 +636,7 @@ output {
         let decrypted = transit
             .decrypt(
                 "sensitive-buffer-regression",
-                &openbao::secrets::transit::TransitDecryptRequest::new(
+                &openbao_sdk::secrets::transit::TransitDecryptRequest::new(
                     encrypted.ciphertext.clone(),
                 )
                 .with_associated_data_bytes(associated_data)?,
@@ -654,7 +659,7 @@ output {
         let tampered = transit
             .decrypt(
                 "sensitive-buffer-regression",
-                &openbao::secrets::transit::TransitDecryptRequest::new(SecretString::from(
+                &openbao_sdk::secrets::transit::TransitDecryptRequest::new(SecretString::from(
                     tampered_ciphertext,
                 ))
                 .with_associated_data_bytes(associated_data)?,
@@ -662,12 +667,12 @@ output {
             .await;
         assert!(matches!(
             tampered,
-            Err(openbao::Error::Api { status, .. }) if status == StatusCode::BAD_REQUEST
+            Err(openbao_sdk::Error::Api { status, .. }) if status == StatusCode::BAD_REQUEST
         ));
         let wrong_associated_data = transit
             .decrypt(
                 "sensitive-buffer-regression",
-                &openbao::secrets::transit::TransitDecryptRequest::new(
+                &openbao_sdk::secrets::transit::TransitDecryptRequest::new(
                     encrypted.ciphertext.clone(),
                 )
                 .with_associated_data_bytes(b"wrong-record-binding")?,
@@ -675,12 +680,12 @@ output {
             .await;
         assert!(matches!(
             wrong_associated_data,
-            Err(openbao::Error::Api { status, .. }) if status == StatusCode::BAD_REQUEST
+            Err(openbao_sdk::Error::Api { status, .. }) if status == StatusCode::BAD_REQUEST
         ));
         let valid_after_rejections = transit
             .decrypt(
                 "sensitive-buffer-regression",
-                &openbao::secrets::transit::TransitDecryptRequest::new(encrypted.ciphertext)
+                &openbao_sdk::secrets::transit::TransitDecryptRequest::new(encrypted.ciphertext)
                     .with_associated_data_bytes(associated_data)?,
             )
             .await?;
@@ -692,22 +697,22 @@ output {
         transit
             .create_key(
                 "hmac-regression",
-                &openbao::secrets::transit::TransitCreateKeyRequest::default(),
+                &openbao_sdk::secrets::transit::TransitCreateKeyRequest::default(),
             )
             .await?;
         let input = b"openbao-2.6.2-hmac-regression";
         let generated = transit
             .hmac(
                 "hmac-regression",
-                Some(openbao::secrets::transit::TransitHashAlgorithm::Sha2_384),
-                &openbao::secrets::transit::TransitHmacRequest::from_input_bytes(input)?,
+                Some(openbao_sdk::secrets::transit::TransitHashAlgorithm::Sha2_384),
+                &openbao_sdk::secrets::transit::TransitHmacRequest::from_input_bytes(input)?,
             )
             .await?;
         let verification = transit
             .verify(
                 "hmac-regression",
-                Some(openbao::secrets::transit::TransitHashAlgorithm::Sha2_384),
-                &openbao::secrets::transit::TransitVerifyRequest::from_input_bytes_with_hmac(
+                Some(openbao_sdk::secrets::transit::TransitHashAlgorithm::Sha2_384),
+                &openbao_sdk::secrets::transit::TransitVerifyRequest::from_input_bytes_with_hmac(
                     input,
                     generated.hmac,
                 )?,
@@ -728,29 +733,29 @@ output {
             .await?;
         let pki = client.pki(pki_mount)?;
         pki.generate_root(
-            openbao::secrets::pki::PkiKeyGenerationType::Internal,
-            &openbao::secrets::pki::PkiGenerateRootRequest {
+            openbao_sdk::secrets::pki::PkiKeyGenerationType::Internal,
+            &openbao_sdk::secrets::pki::PkiGenerateRootRequest {
                 common_name: "OpenBao 2.6.2 integration root".to_owned(),
-                ..openbao::secrets::pki::PkiGenerateRootRequest::default()
+                ..openbao_sdk::secrets::pki::PkiGenerateRootRequest::default()
             },
         )
         .await?;
         pki.write_role(
             "cidr-regression",
-            &openbao::secrets::pki::PkiRole {
+            &openbao_sdk::secrets::pki::PkiRole {
                 allow_any_name: Some(true),
                 allow_ip_sans: Some(true),
                 allowed_ip_sans_cidr: vec!["192.0.2.0/24".to_owned()],
-                ..openbao::secrets::pki::PkiRole::default()
+                ..openbao_sdk::secrets::pki::PkiRole::default()
             },
         )
         .await?;
         let signing = pki
             .sign(
                 "cidr-regression",
-                &openbao::secrets::pki::PkiSignRequest {
+                &openbao_sdk::secrets::pki::PkiSignRequest {
                     csr: csr_with_ip_san("cidr-regression.example", "198.51.100.10")?,
-                    ..openbao::secrets::pki::PkiSignRequest::default()
+                    ..openbao_sdk::secrets::pki::PkiSignRequest::default()
                 },
             )
             .await;
@@ -769,7 +774,7 @@ output {
         let second = SecretString::from(["raw-", "second"].concat());
         let create = client
             .sys()
-            .raw_write_uncompressed(path, &first, openbao::sys::RawEncoding::None)
+            .raw_write_uncompressed(path, &first, openbao_sdk::sys::RawEncoding::None)
             .await;
         assert!(
             create.is_err_and(|error| error.is_bad_request()),
@@ -779,22 +784,22 @@ output {
             .sys()
             .raw_write(
                 path,
-                &openbao::sys::RawWriteRequest::new(first.clone())
-                    .with_compression(openbao::sys::RawCompression::None),
+                &openbao_sdk::sys::RawWriteRequest::new(first.clone())
+                    .with_compression(openbao_sdk::sys::RawCompression::None),
             )
             .await?;
         for value in [&first, &second] {
             eprintln!("OpenBao integration stage: raw-uncompressed-write");
             client
                 .sys()
-                .raw_write_uncompressed(path, value, openbao::sys::RawEncoding::None)
+                .raw_write_uncompressed(path, value, openbao_sdk::sys::RawEncoding::None)
                 .await?;
             eprintln!("OpenBao integration stage: raw-uncompressed-read");
             let read = client
                 .sys()
                 .raw_read(
                     path,
-                    &openbao::sys::RawReadOptions::new().with_compressed(false),
+                    &openbao_sdk::sys::RawReadOptions::new().with_compressed(false),
                 )
                 .await?;
             assert!(
@@ -805,7 +810,7 @@ output {
         client.sys().raw_delete(path).await?;
         let missing = client
             .sys()
-            .raw_read(path, &openbao::sys::RawReadOptions::new())
+            .raw_read(path, &openbao_sdk::sys::RawReadOptions::new())
             .await;
         assert!(missing.is_err_and(|error| error.is_not_found()));
     }
@@ -878,7 +883,7 @@ fn sign_integration_jwt(
 
 #[cfg(feature = "operator-ops")]
 async fn cleanup_2_6_flow(
-    client: &Client<openbao::Authenticated>,
+    client: &Client<openbao_sdk::Authenticated>,
     flow: OpenBao26Flow<'_>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let OpenBao26Flow {
@@ -924,7 +929,10 @@ async fn cleanup_2_6_flow(
     {
         let _ = client
             .sys()
-            .delete_sealed_namespace(namespace, openbao::sys::SealedNamespaceDeletion::confirm())
+            .delete_sealed_namespace(
+                namespace,
+                openbao_sdk::sys::SealedNamespaceDeletion::confirm(),
+            )
             .await;
     }
     let _ = client.sys().disable_auth_method(jwt_mount).await;
@@ -934,7 +942,7 @@ async fn cleanup_2_6_flow(
 }
 
 async fn run_flow(
-    client: &openbao::Client<openbao::Authenticated>,
+    client: &openbao_sdk::Client<openbao_sdk::Authenticated>,
     kv1_mount: &str,
     kv2_mount: &str,
     auth_mount: &str,
@@ -967,7 +975,7 @@ async fn run_flow(
         .sys()
         .enable_auth_method(
             auth_mount,
-            &openbao::sys::AuthEnableRequest {
+            &openbao_sdk::sys::AuthEnableRequest {
                 backend_type: "userpass".to_owned(),
                 description: Some("openbao crate integration test".to_owned()),
                 config: None,
@@ -1043,7 +1051,7 @@ async fn run_flow(
         .sys()
         .write_policy(
             policy_name,
-            &openbao::sys::PolicyWriteRequest {
+            &openbao_sdk::sys::PolicyWriteRequest {
                 policy: format!("path \"{capability_path}\" {{ capabilities = [\"read\"] }}"),
                 expiration: None,
                 ttl: None,
@@ -1084,7 +1092,7 @@ async fn run_flow(
 
     let child_token = client
         .token()
-        .create(&openbao::auth::token::TokenCreateRequest {
+        .create(&openbao_sdk::auth::token::TokenCreateRequest {
             policies: vec![policy_name.to_owned()],
             ttl: Some("60s".to_owned()),
             renewable: Some(false),
@@ -1136,8 +1144,8 @@ async fn run_flow(
 fn kv_request(
     backend_type: &str,
     options: BTreeMap<String, String>,
-) -> openbao::sys::MountEnableRequest {
-    openbao::sys::MountEnableRequest {
+) -> openbao_sdk::sys::MountEnableRequest {
+    openbao_sdk::sys::MountEnableRequest {
         backend_type: backend_type.to_owned(),
         description: Some("openbao crate integration test".to_owned()),
         config: None,

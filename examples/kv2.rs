@@ -2,7 +2,7 @@
 
 #![allow(clippy::print_stdout)]
 
-use openbao::{Client, Result, SecretString};
+use openbao_sdk::{Client, Result, SecretString};
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -16,7 +16,7 @@ async fn main() -> Result<()> {
     let token = std::env::var("BAO_TOKEN")
         .map(SecretString::from)
         .map_err(|error| {
-            openbao::Error::InvalidHeader(format!(
+            openbao_sdk::Error::InvalidHeader(format!(
                 "BAO_TOKEN must be set for this example: {error}"
             ))
         })?;

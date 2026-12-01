@@ -70,7 +70,7 @@ class MaintenanceBatchTests(unittest.TestCase):
                         "2_7_1_sdk_advanced-candidate": "openbao_2_7_1_sdk_advanced",
                         "2_7_2_sdk_advanced-candidate": "openbao_2_7_2_sdk_advanced",
                         "270-backup-candidate": "check_openbao_2_7_candidate_sdk"}
-            artifact = root / "target/candidate-sdk/debug/build/pkg/out/openbao-0123456789abcdef"
+            artifact = root / "target/candidate-sdk/debug/build/pkg/out/openbao_sdk-0123456789abcdef"
             artifact.parent.mkdir(parents=True)
             artifact.write_bytes(b"test artifact")
             artifact.chmod(0o700)

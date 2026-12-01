@@ -292,6 +292,7 @@ echo "checks: docs"
 cargo doc --no-deps --all-features
 
 echo "checks: package"
+/usr/bin/python3 -E -s -S -B scripts/check_sdk_migration.py
 package_files="$(bash scripts/package_cargo.sh package --locked --allow-dirty --list)"
 for forbidden in \
   '.github/' \
@@ -315,9 +316,13 @@ do
     exit 1
   fi
 done
-bash scripts/package_cargo.sh package --locked --allow-dirty
+bash scripts/package_cargo.sh package -p openbao-sdk --locked --allow-dirty
+# The shim cannot resolve an unpublished SDK from crates.io. Build both archives
+# and verify real consumers against their extracted contents before publishing.
+bash scripts/package_cargo.sh package --workspace --no-verify --locked --allow-dirty
+/usr/bin/python3 -E -s -S -B scripts/check_sdk_migration.py --packaged
 package_version="$(sed -n 's/^version = "\([^"]*\)"$/\1/p' Cargo.toml | head -n 1)"
-package_archive="target/package/openbao-${package_version}.crate"
+package_archive="target/package/openbao-sdk-${package_version}.crate"
 package_bytes="$(wc -c < "$package_archive")"
 if [ "$package_bytes" -gt 557056 ]; then
   echo "crates.io package exceeds 544 KiB compressed limit: $package_bytes bytes" >&2
@@ -325,10 +330,10 @@ if [ "$package_bytes" -gt 557056 ]; then
 fi
 echo "checks: package archive $package_bytes bytes"
 echo "checks: packaged public-API smoke tests"
-cargo test --manifest-path "target/package/openbao-${package_version}/Cargo.toml" \
+cargo test --manifest-path "target/package/openbao-sdk-${package_version}/Cargo.toml" \
   --locked --test package_smoke --all-features
 echo "checks: packaged examples"
-cargo check --manifest-path "target/package/openbao-${package_version}/Cargo.toml" \
+cargo check --manifest-path "target/package/openbao-sdk-${package_version}/Cargo.toml" \
   --locked --examples --all-features
 
 echo "checks: dependency policy"

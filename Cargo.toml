@@ -1,12 +1,12 @@
 [package]
-name = "openbao"
-version = "2.2.7"
+name = "openbao-sdk"
+version = "2.3.0"
 edition = "2024"
 rust-version = "1.90"
 license = "MIT OR Apache-2.0"
-description = "Secure, typed, async Rust SDK for OpenBao"
-repository = "https://github.com/valkyoth/openbao-rust-crate"
-documentation = "https://docs.rs/openbao"
+description = "Independently maintained, typed, async Rust SDK for OpenBao"
+repository = "https://github.com/valkyoth/openbao-sdk"
+documentation = "https://docs.rs/openbao-sdk"
 readme = "README.md"
 keywords = ["openbao", "vault", "secrets", "security"]
 categories = ["api-bindings", "authentication", "cryptography"]
@@ -21,6 +21,12 @@ include = [
     "/SECURITY.md",
     "/LICENSE-*",
 ]
+
+[workspace]
+members = ["crates/openbao"]
+default-members = ["."]
+exclude = ["fuzz", "tests/fixtures/reqwest-native-unification"]
+resolver = "3"
 
 [features]
 default = [
