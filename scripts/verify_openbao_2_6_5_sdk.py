@@ -8,10 +8,10 @@ import openbao_2_6_5_sdk as fixture
 import verify_openbao_2_6_5 as initial
 
 PINS = {
-    "normal": ("e9615e55204179ce60e5c1fa3a783cddbf917d7416c02c4030239c3df01d5172",
-               "f9c7bc0d58e338700fdd5a82724f627eaa308536be81a11721bf46f846da9f11"),
-    "candidate": ("c0590541c65a6d8280152213472ccbd2666e09ce546a37165853c522a8915487",
-                  "8bfec0c0bd1349cb52f232b7f60474609a7a7cac596a43c479314a23a7251f66"),
+    "normal": ("08067e7ecc97130b54ab56771f91da5ebf9f25c86357997d5ecef84e76912140",
+               "f3bf05ac7b71d41faa1abf839b48e9fa82ba091f9e6f354491743624bae7748d"),
+    "candidate": ("ce057385ff822babcb0bb7e6b9165be43378006451d5b9bcd74e6ed14ea4e70d",
+                  "1517a6e4b3eb273e68a56ef32780c8e5cd3df025e4e220b42c51738733e1dce3"),
 }
 CHECKS = ["exact-version", "tls13", "tls-rejections", "resource-limits", "network-isolation",
           "strict-sdk-profile", "approle-login", "expired-secret-id-denied-without-tidy",
@@ -23,7 +23,7 @@ CHECKS = ["exact-version", "tls13", "tls-rejections", "resource-limits", "networ
 
 def output(mode):
     fixture.patch.require(mode in PINS)
-    return initial.OUTPUT / ("sdk-normal-tls-v5.json" if mode == "normal" else "sdk-candidate-tls-v5.json")
+    return initial.OUTPUT / ("sdk-normal-tls-v6.json" if mode == "normal" else "sdk-candidate-tls-v6.json")
 
 
 def expected(mode, binary):

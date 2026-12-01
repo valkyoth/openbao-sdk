@@ -9,11 +9,11 @@ import verify_openbao_ldap_plugins as server
 
 base = sdk.fixture.base
 ANCHORS = {
-    "2.7.0": "f3b782546635aae29b4dacc4c48cb7929158f84f2b74e6a199e0d7f65467ecf3",
-    "2.7.1": "00c36c1417746f97bf6eb7584678f83d3ca2af010438453e6c07c3281271c42a",
-    "2.7.2": "3b9745ce279db7194ada6c523f35592f01d69cbcd21e16f099c907beb4938095",
+    "2.7.0": "8ffefe9b98b8a6274d019e3fe082d4043aa8a981bb4277e58e4d9490be32a500",
+    "2.7.1": "d9ef2491626589f971668458d59cac75d131f829d98fa0ed3f27db4e1cd42e99",
+    "2.7.2": "df87bc27da6cdd01d084e97405766d05ae413bbf0eea8db2eaa2e605bea94e94",
 }
-BINARY = "10f78ca543efe2fce940790f7dc0970dec8ba41ca4c4ea003f1a8b2b4e0299f3"
+BINARY = "548ac9e5151ed10c165ae22f281c9984e8b0aa71a60d40f4e0149bf681f61e01"
 
 
 def validate_operations(schema):
@@ -69,7 +69,7 @@ def validate_report(report, version, inputs, schema):
 
 def verify(version):
     server.require(version in ANCHORS)
-    root = server.ROOT / version / "sdk-normal-v9"
+    root = server.ROOT / version / "sdk-normal-v10"
     raw = base.read_regular_file(root / "report.json", 64 * 1024)
     server.require(base.sha256(raw) == ANCHORS[version])
     report = base.parse_json(raw, 64 * 1024)

@@ -6,8 +6,8 @@ import openbao_maintenance_sdk as sdk
 
 
 REPORT_SHA256 = {
-    "2.6.6": "1b1a47bed0d668372bf1ff2b82ce45d0e245101e8ce5ef5972fe0cdad7f749ee",
-    "2.7.3": "468f6eaab0c918057f1e84be9aec6d597be992b350fc4cf65fb2fdac05fb0a65",
+    "2.6.6": "0fc74258df3238de3f0729018cafb4d3282a0f98958de27dbae7a212e26274e6",
+    "2.7.3": "b78b98596a5dc012e7d8901036e8399c09caf8c0f661b033ea06d7c0baf3bf66",
 }
 
 
@@ -16,7 +16,7 @@ def verify():
         raise sdk.registry.RegistryError("both reviewed maintenance normal SDK reports are required")
     proof, inputs = sdk.normal_provenance(), sdk.normal_hashes()
     for version, digest in REPORT_SHA256.items():
-        path = sdk.patch.ROOT / f"compat/onboarding/{version}/sdk-normal-tls.json"
+        path = sdk.patch.ROOT / f"compat/onboarding/{version}/sdk-normal-tls-v2.json"
         raw = sdk.base.read_regular_file(path, 256 * 1024)
         report = sdk.base.parse_json(raw, 256 * 1024)
         index, platform = sdk.capture.PINS[version]
