@@ -8,8 +8,8 @@ import openbao_2_7_1_backups as fixture
 import verify_openbao_2_7_1 as initial
 
 REPORTS = {
-    "unseal": "b2513f243be9be96d48e6f5833c216b9e2d42cb59a1981594af5140699c17355",
-    "recovery": "59c7f98dff2b1f7399d7e22a67d13cdde79c25169bb7da47a213ccdd00fa1e11",
+    "unseal": "ae09f39d37b837cf90cdb1a5cfa7acf4755cb028e2dfa7101c8cce526caa2742",
+    "recovery": "064368f32fc4b21f036cab9aaf5eb7383ec69f3a8ad6494ad15c8ad3b373f12a",
 }
 
 
@@ -28,7 +28,7 @@ def validate(suite, data):
 
 def verify():
     return {suite: validate(suite, fixture.base.read_regular_file(
-        initial.OUTPUT / (suite + "-backup-tls-v3.json"), 128 * 1024)) for suite in REPORTS}
+        initial.OUTPUT / (suite + "-backup-tls-v4.json"), 128 * 1024)) for suite in REPORTS}
 
 
 def main():
@@ -42,7 +42,7 @@ def main():
                 parser.error("--retain requires --result")
             data = fixture.base.read_regular_file(args.result, 128 * 1024)
             validate(args.retain, data)
-            fixture.base.write_immutable(initial.OUTPUT / (args.retain + "-backup-tls-v3.json"), data)
+            fixture.base.write_immutable(initial.OUTPUT / (args.retain + "-backup-tls-v4.json"), data)
         else:
             verify()
     except (fixture.harness.HarnessError, fixture.base.SnapshotError, OSError, ValueError, KeyError, TypeError):

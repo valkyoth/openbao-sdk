@@ -6,8 +6,8 @@ import argparse
 import openbao_2_7_mfa_totp as fixture
 
 snapshots = fixture.snapshots
-RESULT = fixture.ROOT / "compat/onboarding/2.7.0/mfa-totp-tls-v4.json"
-EXPECTED_SHA256 = "1011c561a53f0dcb2c0ee520a7dfd642981543b5e4cc143ab6315182ebc8b0c0"
+RESULT = fixture.ROOT / "compat/onboarding/2.7.0/mfa-totp-tls-v5.json"
+EXPECTED_SHA256 = "e8df1d790654ab61d8763cbebd5c26d86514d2103262b56337a312b9f62e5f39"
 
 
 def verify():

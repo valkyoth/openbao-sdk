@@ -41,8 +41,8 @@ OpenBao-to-backend boundaries.
 
 [API documentation](https://docs.rs/openbao-sdk) | [Source](https://github.com/valkyoth/openbao-sdk) | [Security](https://github.com/valkyoth/openbao-sdk/security) | [Releases](https://github.com/valkyoth/openbao-sdk/releases)
 
-`2.3.0` retains the exact OpenBao `2.6.6` and `2.7.3` profiles added in `2.2.6`. The primary
-toolchain is Rust `1.100.1`; the MSRV remains `1.90.0`. The known upstream control-group
+`2.3.1` adds an exact OpenBao `2.7.4` profile and retains all 32 earlier profiles. The primary
+toolchain is Rust `1.101.0`; the MSRV remains `1.90.0`. The known upstream control-group
 single-use enforcement limitation remains present in OpenBao `2.7.2`; use the
 operational restrictions in the security documentation for affected workflows.
 
@@ -66,11 +66,11 @@ to the table.
 
 | Rust version | Support policy |
 | --- | --- |
-| `1.100.1` | Primary toolchain for development and CI. |
+| `1.101.0` | Primary toolchain for development and CI. |
 | `1.90.0` | Minimum supported Rust version; separately checked in CI. |
-| `1.91.0` through `1.100.0` | Within the supported range; not individually tested on every commit. |
+| `1.91.0` through `1.100.1` | Within the supported range; not individually tested on every commit. |
 
-See the [2.3.0 release notes](https://github.com/valkyoth/openbao-sdk/blob/v2.3.0/release-notes/RELEASE_NOTES_2.3.0.md)
+See the [2.3.1 release notes](https://github.com/valkyoth/openbao-sdk/blob/v2.3.1/release-notes/RELEASE_NOTES_2.3.1.md)
 for maintenance changes and trust boundaries, the [2.2.1 release notes](release-notes/RELEASE_NOTES_2.2.1.md)
 for the OIDC secret-field migration and explicit limitations, and the
 [2.2.0 release notes](release-notes/RELEASE_NOTES_2.2.0.md) for migration changes. The
@@ -80,7 +80,7 @@ Clients without a compatibility policy retain the
 unverified 2.6.3 API contract. Select an explicit profile (preferably exact or
 automatic strict verification) to use 2.7 controls. LDAP auth/secrets, Kerberos
 and RADIUS on 2.7 additionally require `ExternalPluginSelection`; see the
-[plugin selection guide](https://github.com/valkyoth/openbao-sdk/blob/v2.3.0/docs/OPENBAO_EXTERNAL_PLUGINS.md).
+[plugin selection guide](https://github.com/valkyoth/openbao-sdk/blob/v2.3.1/docs/OPENBAO_EXTERNAL_PLUGINS.md).
 Selection asserts the deployment's installed artifact; it is not remote
 attestation. RADIUS still requires `radius-auth-acknowledged` and audited
 transport protection.
@@ -89,7 +89,7 @@ transport protection.
 
 ```toml
 [dependencies]
-openbao-sdk = "2.3.0"
+openbao-sdk = "2.3.1"
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```

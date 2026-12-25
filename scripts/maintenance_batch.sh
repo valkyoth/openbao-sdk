@@ -82,7 +82,7 @@ maintenance_pair() {
   else
     dest=
   fi
-  for version in 2.6.6 2.7.3; do
+  for version in 2.6.6 2.7.3 2.7.4; do
     if [[ -z $dest ]]; then record BLOCKED "$version-$mode-live" -; continue; fi
     step "$version-$mode-live" sudo "${runner[@]}" --version "$version" --test-binary "$dest" || :
   done
@@ -147,7 +147,7 @@ current_ci_refresh() {
       record FAIL current-ci-artifact -
     fi
   fi
-  for version in 2.6.4 2.6.5 2.6.6 2.7.0 2.7.1 2.7.2 2.7.3; do
+  for version in 2.6.4 2.6.5 2.6.6 2.7.0 2.7.1 2.7.2 2.7.3 2.7.4; do
     if [[ -z $binary ]]; then record BLOCKED "ci-$version" -; continue; fi
     step "ci-$version" current_ci_live "$version" "$binary" || :
   done

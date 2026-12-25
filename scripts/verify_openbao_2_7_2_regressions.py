@@ -25,14 +25,14 @@ REPORTS = {
     "workflow-cas": "fcee42ac29b1b0e538e19574fe3df19ae0bc2d811653ad367344cd12b5c17156",
 }
 CURRENT_REPORTS = {
-    "api": "697ba25be331fedd3b50448c82aec6d1f72e1845295dbaf7039834c61af47f6a",
-    "external-keys": "39faac2f41e875ba6f921736deef73f21521c26b25f006423104f32ea2b450e8",
-    "transit": "b747ac4b66fa42c930182772c84ec03140abc15ebb1f02d47cd6ec1a81a60e17",
-    "pki": "3abbe1cdb812bb538a6050f1009b95bfa7bc42430218a4c5bbb81f3f14b8f74d",
-    "workflow-cas": "35fafe948fe50144b7f60d1c452e339d308d7e943c352211b8711d77ee82bbfd",
+    "api": "339e2466e334484c9fe6cb0ffd671a4ee8c081b22b3044bb7efd1f315f1fd2ec",
+    "external-keys": "9d77c293718971d8ecfce7b9afb7d5e58622182f9094a7e0a528f811aac08831",
+    "transit": "57b75b6a8eda92c696c195869ff66f76c9bd904939682dbf041d40728c7ec6d2",
+    "pki": "8cf243e338d017bc727d33c9689373dfc00c374457f1d04a9a53d50dc7fd4a85",
+    "workflow-cas": "9cbfab8ba05665011737974c22508adad69ab6e9aac498d4f93361bd40457255",
     "control-groups": "d58796eaa4109f0b1602c129e4be39debeb0b4f147121017ef852ee44c631f92",
-    "system": "3d082517275ada4d1b7fb6d679a4fe866fc4936c7ee9518ee2b6b146ceef625f",
-    "mfa-totp": "d34cc697e21c117edeb43835d5af00248c4075a6313afacba6aeaca96647835a",
+    "system": "e24326ac4eddab3a9e8f9ac5926747f29030b18f995bcc73b3f01e62c19c35ab",
+    "mfa-totp": "63461a4637223aebd5f64094fcb5a4dc1aeea7bbd180f7c80d8cd85538ddc464",
 }
 MODULES = {"external-keys": runner.external, "transit": runner.transit, "pki": runner.pki,
            "workflow-cas": runner.workflow, "control-groups": runner.control,
@@ -90,7 +90,7 @@ def compare_api(before, after):
 
 def report_path(suite):
     patch.require(suite in REPORTS)
-    suffix = "-tls.json" if suite == "control-groups" else "-tls-v2.json"
+    suffix = "-tls.json" if suite == "control-groups" else "-tls-v3.json"
     return OUTPUT / (suite + suffix)
 
 

@@ -6,8 +6,8 @@ import argparse
 import openbao_2_7_system_behavior as fixture
 
 snapshots = fixture.snapshots
-RESULT = fixture.ROOT / "compat/onboarding/2.7.0/system-behavior-tls-v4.json"
-EXPECTED_SHA256 = "6a468f797f29c44f49e6e81f517968d0a8a6aeff91eb59abcfd64fcc4a4532a8"
+RESULT = fixture.ROOT / "compat/onboarding/2.7.0/system-behavior-tls-v5.json"
+EXPECTED_SHA256 = "a7b52b24ecfc78dc1f5b8c8b41b913db68b39efee0b30072b3f10ee3d7009f15"
 
 
 def verify():

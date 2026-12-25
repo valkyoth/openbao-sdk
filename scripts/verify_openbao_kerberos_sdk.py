@@ -20,11 +20,11 @@ CANDIDATE_PLUGINS = {
     "secrets-ldap": "47292935509894d8b4feb0fc9b6429455da87181a8fc53999eb986128ab8d73a",
 }
 NORMAL_ANCHORS = {
-    "2.7.0": "d0403440acf53df2aed75d65384877e7cde7df6ab8e67ca82ef1e8d8a0b61468",
-    "2.7.1": "83a540a7af2d18fe707d2c692756441693da960e1f9c4ea7dce480a938c96731",
-    "2.7.2": "d0e3787624505cefdecd5318026a3f4a60cdfd07fe5815817cabf3ca0f9d2310",
+    "2.7.0": "80d293883a24266aedd2a95526c33682c0900461e2bc3cb8e0f78f4480bcd4d6",
+    "2.7.1": "be7165ad8d8bf26abeaff812c6fc4c9e7ab66cb497cb769cc8fa39329fa75e3f",
+    "2.7.2": "84d0525e131864cbbd3427aeb5d26a3a50cef34bacae8dbd49462f13deac7d60",
 }
-NORMAL_BINARY = "4e2af0ee8d3a3e69314bf45356dc32ab21bf8d9cabd3e6c2bc12f8e89d66a685"
+NORMAL_BINARY = "ac7fb3311437bf953bf1c1c20b1316cc67b41de41abd5612cdf10dd7b39c1e56"
 
 
 def validate_operations(schema):
@@ -83,7 +83,7 @@ def validate_report(report, version, inputs, schema, *, candidate=False):
 def verify(version, *, candidate=False):
     anchors = CANDIDATE_ANCHORS if candidate else NORMAL_ANCHORS
     require(version in anchors)
-    root = server.ROOT / version / ("sdk-candidate" if candidate else "sdk-normal-v11")
+    root = server.ROOT / version / ("sdk-candidate" if candidate else "sdk-normal-v12")
     raw = base.read_regular_file(root / "report.json", 64 * 1024)
     require(base.sha256(raw) == anchors[version])
     report = base.parse_json(raw, 64 * 1024)

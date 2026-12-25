@@ -8,6 +8,13 @@ the [README](../README.md). For endpoint-level classifications, see
 
 ## Release Snapshot
 
+### SDK 2.3.1
+
+The [maintenance release](../release-notes/RELEASE_NOTES_2.3.1.md) updates
+the SDK and compatibility package together. The minimum Rust version is 1.90.
+OpenBao 2.7.4 brings the registry to 33 exact profiles. External plugin
+support remains limited to the previously verified plugin/server pairs.
+
 ### SDK 2.3.0
 
 The package rename preserves the 2.2.7 compatibility matrix. The old

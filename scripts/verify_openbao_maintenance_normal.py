@@ -6,20 +6,21 @@ import openbao_maintenance_sdk as sdk
 
 
 REPORT_SHA256 = {
-    "2.6.6": "bd5ed524e0452e6b45b879e4adb382a8d07130c6083b0fcc79ed66141c539091",
-    "2.7.3": "e11b7c7b7e61386e5324db991f909e0b5efe7460b12f1345cdd88350a4bbde5f",
+    "2.7.4": "696bacc202406a6f044869617840f56805b5c14bf7be89f1e47e64245920da6f",
+    "2.6.6": "5418c3a239c5255855251da817616a441c128be8e5312133f540df6160b18c19",
+    "2.7.3": "79a362b9cae119b513cd77be93291c1d02ed44dce01e3a363ed975428e1eda73",
 }
 
 
 def verify():
     if REPORT_SHA256.keys() != sdk.TESTS.keys():
-        raise sdk.registry.RegistryError("both reviewed maintenance normal SDK reports are required")
+        raise sdk.registry.RegistryError("all reviewed maintenance normal SDK reports are required")
     proof, inputs = sdk.normal_provenance(), sdk.normal_hashes()
     for version, digest in REPORT_SHA256.items():
-        path = sdk.patch.ROOT / f"compat/onboarding/{version}/sdk-normal-tls-v3.json"
+        path = sdk.patch.ROOT / f"compat/onboarding/{version}/sdk-normal-tls-v4.json"
         raw = sdk.base.read_regular_file(path, 256 * 1024)
         report = sdk.base.parse_json(raw, 256 * 1024)
-        index, platform = sdk.capture.PINS[version]
+        index, platform = sdk.PINS[version]
         expected = {**proof, **sdk.execution.EXECUTION_ASSURANCE, "inputs": inputs,
                     "test": sdk.TESTS[version], "features": sdk.FEATURES, "version": version,
                     "schema": "openbao-maintenance-normal-sdk/v1", "outcome": "passed",

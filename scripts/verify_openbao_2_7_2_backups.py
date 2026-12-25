@@ -8,14 +8,14 @@ import openbao_2_7_2_backups as fixture
 import verify_openbao_2_7_2 as initial
 
 REPORTS = {
-    "unseal": "252fe40809072a68c75e4d6a7b19f1f271033a6c5f396a8c219b78263572ed96",
-    "recovery": "2077f47072af337de61a3297bbdb08faf803f1e4649521657cb33d6c535feeea",
+    "unseal": "712784841b5ecc553e51b244eee3df0299008a2170a3233c82ddf0bb3946cad8",
+    "recovery": "d3472f314ed849aef210bf89a2d7e08b9beeea4e84944ba4ff6b292485688036",
 }
 
 
 def output(suite):
     fixture.patch.require(suite in REPORTS)
-    return initial.OUTPUT / (suite + "-backup-tls-v2.json")
+    return initial.OUTPUT / (suite + "-backup-tls-v3.json")
 
 
 def validate(suite, data):

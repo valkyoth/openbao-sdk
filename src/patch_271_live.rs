@@ -67,6 +67,13 @@ async fn public_patch_273_tls() {
     verify_workflow_cas(&client).await;
 }
 
+#[tokio::test]
+#[ignore = "requires the exact 2.7.4 candidate TLS fixture"]
+async fn public_patch_274_tls() {
+    let client = run_patch(OpenBaoVersion::new(2, 7, 4)).await;
+    verify_workflow_cas(&client).await;
+}
+
 async fn verify_workflow_cas(client: &Client<crate::Authenticated>) {
     stage!("workflow-cas");
     let sys = client.sys();
@@ -126,7 +133,7 @@ pub(super) async fn run_patch(version: OpenBaoVersion) -> Client<crate::Authenti
         report.profile_version() == Some(version) && report.detected_version() == Some(version)
     );
     assert!(checked(client.sys().health().await).version == version.to_string());
-    assert!(OpenBaoCompatibilityPolicy::exact(OpenBaoVersion::new(2, 7, 4)).is_err());
+    assert!(OpenBaoCompatibilityPolicy::exact(OpenBaoVersion::new(2, 7, 5)).is_err());
     assert!(OpenBaoCompatibilityPolicy::exact(OpenBaoVersion::new(2, 6, 7)).is_err());
 
     stage!("approle");

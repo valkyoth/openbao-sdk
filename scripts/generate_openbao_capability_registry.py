@@ -50,8 +50,8 @@ EXPECTED_OPERATION_COUNT = 691
 EXPECTED_STAGED_OPERATION_COUNT = 690
 EXPECTED_REGISTRY_SHA256 = "df09afef362fa0301eafbf1c04782452559e140a0af09d33baac41f690062748"
 EXPECTED_STAGED_REGISTRY_SHA256 = "397f94126d3756d51cd779bbbef91aa8f993287f85561d4330a3734902f2a87e"
-EXPECTED_RUST_SHA256 = "6a742e8b2c525233c726603fbb3d8f9e9384ef66dd6c4af8fd524c620c012ace"
-MAINTENANCE_REGISTRY_SHA256 = "a8307e4df88338025d69f92b467814339caab69b5c5a20feb52f85a5082b6de2"
+EXPECTED_RUST_SHA256 = "a8532fdcc91ee6fe7bbf6304dbbbdb993c725740e50b3b733cee0d528bae0999"
+MAINTENANCE_REGISTRY_SHA256 = "e13240076bd459ef1a98da018b3ae3cc00ab36cf691963ba90ca76c7bdddca5b"
 HISTORICAL_VERSIONS = (
     "2.0.0", "2.0.1", "2.0.2", "2.0.3", "2.1.0", "2.1.1", "2.2.0",
     "2.2.1", "2.2.2", "2.3.1", "2.3.2", "2.4.0", "2.4.1", "2.4.3",
@@ -942,6 +942,7 @@ def rust_output(registry: dict[str, Any], *, verification_candidate: bool = Fals
         (*EXPECTED_VERSIONS, "2.6.4", "2.7.0", "2.7.1"),
         (*EXPECTED_VERSIONS, "2.6.4", "2.6.5", "2.7.0", "2.7.1", "2.7.2"),
         (*EXPECTED_VERSIONS, "2.6.4", "2.6.5", "2.6.6", "2.7.0", "2.7.1", "2.7.2", "2.7.3"),
+        (*EXPECTED_VERSIONS, "2.6.4", "2.6.5", "2.6.6", "2.7.0", "2.7.1", "2.7.2", "2.7.3", "2.7.4"),
     )
     if registry_versions in candidate_inventories:
         routable = (*EXPECTED_VERSIONS, "2.7.0")

@@ -6,8 +6,8 @@ import argparse
 import openbao_2_7_workflow_cas as fixture
 
 snapshots = fixture.snapshots
-RESULT = fixture.ROOT / "compat/onboarding/2.7.0/workflow-cas-tls-v4.json"
-EXPECTED_SHA256 = "ea2e7eca71abaa462c5b88deb96b428de22da3d3a1f3232a00204a36cfae13e6"
+RESULT = fixture.ROOT / "compat/onboarding/2.7.0/workflow-cas-tls-v5.json"
+EXPECTED_SHA256 = "ae9bcce4dd70e35cdca7898b6cdc2c7b170b4358076dcff7aca90dc88ad96050"
 
 
 def validate_report(report):

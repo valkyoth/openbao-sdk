@@ -24,17 +24,27 @@ import openbao_2_7_2 as modern_latest
 import openbao_2_7_api as initial
 import openbao_2_7_tls as tls
 import openbao_maintenance_capture as maintenance
+import openbao_2_7_4_capture as latest
+from contextlib import redirect_stdout
 from functools import partial
 from types import SimpleNamespace
 
 base, harness = tls.base, tls.harness
 ROOT = modern.ROOT
-VERSIONS = ("2.6.4", "2.6.5", "2.6.6", "2.7.0", "2.7.1", "2.7.2", "2.7.3")
+
+
+def verify_latest_signature():
+    with redirect_stdout(sys.stderr):
+        latest.run(image_only=True)
+
+
+VERSIONS = ("2.6.4", "2.6.5", "2.6.6", "2.7.0", "2.7.1", "2.7.2", "2.7.3", latest.VERSION)
 RELEASES = {"2.6.4": legacy, "2.6.5": legacy_latest, "2.7.0": initial,
             "2.7.1": modern, "2.7.2": modern_latest}
-for version, (index, platform) in maintenance.PINS.items():
+for version, (index, platform) in {**maintenance.PINS, latest.VERSION: latest.IMAGE}.items():
     RELEASES[version] = SimpleNamespace(
-        AMD64=platform, verify_signature=partial(maintenance.verify_signature, version),
+        AMD64=platform, verify_signature=(verify_latest_signature if version == latest.VERSION
+                                          else partial(maintenance.verify_signature, version)),
         RELEASE={"version": version, "image": {"index_digest": index, "linux_amd64_digest": platform}},
     )
 FEATURES = "kv1,kv2,sys,token,rustls-tls"
@@ -290,7 +300,7 @@ def run(version, binary):
 def input_hashes():
     paths = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "build.rs", "README.md",
              "scripts/openbao_current_ci.py", ".github/workflows/openbao-current-compatibility.yml",
-             "tests/openbao_integration.rs"]
+             "tests/openbao_integration.rs", "scripts/openbao_2_7_4_capture.py"]
     paths.extend(str(path.relative_to(ROOT)) for path in sorted((ROOT / "src").rglob("*.rs")))
     groups = [fixture.input_hashes()
               for fixture in (legacy, legacy_latest, modern, modern_latest, maintenance)]

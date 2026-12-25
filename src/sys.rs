@@ -10258,6 +10258,7 @@ fn validate_workflow_cas_profile(report: crate::OpenBaoCompatibilityReport) -> R
         crate::OpenBaoVersion::new(2, 7, 1),
         crate::OpenBaoVersion::new(2, 7, 2),
         crate::OpenBaoVersion::new(2, 7, 3),
+        crate::OpenBaoVersion::new(2, 7, 4),
     ];
     // Routing independently requires promotion; a verified version alone never
     // bypasses the generated endpoint registry.
@@ -11373,7 +11374,7 @@ mod tests {
 
     #[test]
     fn workflow_cas_requires_exact_verified_reviewed_profile() {
-        assert_reviewed_patch_profiles(super::validate_workflow_cas_profile, 3);
+        assert_reviewed_patch_profiles(super::validate_workflow_cas_profile, 4);
     }
 
     fn assert_reviewed_patch_profiles(
@@ -11414,6 +11415,7 @@ mod tests {
         for version in [
             Version::new(2, 6, 4),
             Version::new(2, 6, 5),
+            Version::new(2, 7, 5),
             Version::new(2, 8, 0),
         ] {
             for policy in [Policy::Exact, Policy::AutomaticStrict, Policy::Range] {

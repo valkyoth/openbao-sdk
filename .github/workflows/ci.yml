@@ -37,10 +37,10 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
 
       - name: Install security tools
-        # taiki-e/install-action v2.90.12
-        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a
+        # taiki-e/install-action v2.91.8
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87
         with:
-          tool: cargo-deny@0.22.2,cargo-audit@0.23.0,cargo-sbom@0.10.0
+          tool: cargo-deny@0.22.3,cargo-audit@0.23.0,cargo-sbom@0.10.0
 
       - name: Run checks
         run: scripts/checks.sh

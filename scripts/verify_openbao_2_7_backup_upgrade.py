@@ -6,8 +6,8 @@ import argparse
 import openbao_2_7_backup_upgrade as fixture
 
 snapshots = fixture.snapshots
-RESULT = fixture.ROOT / "compat/onboarding/2.7.0/backup-upgrade-tls-v4.json"
-EXPECTED_SHA256 = "4afc2925955421ac29077b1668c098a09641c35bdfdf4242d8249d2da6651d5b"
+RESULT = fixture.ROOT / "compat/onboarding/2.7.0/backup-upgrade-tls-v5.json"
+EXPECTED_SHA256 = "c1e4b71933b5596b59188f218e58675231b9c09977caa5e53973cc177ec212ef"
 
 
 def verify():

@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        version: ["2.6.4", "2.6.5", "2.6.6", "2.7.0", "2.7.1", "2.7.2", "2.7.3"]
+        version: ["2.6.4", "2.6.5", "2.6.6", "2.7.0", "2.7.1", "2.7.2", "2.7.3", "2.7.4"]
     steps:
       - name: Checkout repository
         # actions/checkout v7.0.1
@@ -41,8 +41,8 @@ jobs:
           use-sudo: true
       - name: Install primary Rust toolchain
         run: |
-          rustup toolchain install 1.100.1 --profile minimal
-          rustup default 1.100.1
+          rustup toolchain install 1.101.0 --profile minimal
+          rustup default 1.101.0
       - name: Check supported-profile CI coverage
         run: /usr/bin/python3 -E -s -S -B scripts/openbao_current_ci.py --check-coverage
       - name: Build unprivileged public SDK test

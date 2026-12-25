@@ -1,7 +1,8 @@
 """Reviewed 2.2.5 server evidence, not a current live server assessment."""
 
 OLD_SYS = "673fc6b061f0a40e0d3ba3a49b0c5edb6b4ddf18b9f2f23f7a8eea209b3b65a9"
-REVIEWED_SYS = "94043afc463af458c510680927055d0efacf3a1a73664a659046da73923d6486"
+# 2.3.1 extends only the workflow CAS allowlist and its tests to 2.7.4.
+REVIEWED_SYS = "c19946167a8159737e2d6f418608f07e99c2c5ebb96bf57b8ef5f8faec0837e9"
 HISTORICAL = {
     "2.7.0": "3f94549a4e356c54a13a994dece42bfba19957e5c9a26ee14a9ed44f3e987686",
     "2.7.1": "5731d362fa9a907aad5c304a6ddba0935a4cf0e0b98f5b3d478429a605674d8d",

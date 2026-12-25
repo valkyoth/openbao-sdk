@@ -23,7 +23,7 @@ class MaintenanceCaptureTests(unittest.TestCase):
         self.assertTrue(set(sdk.TESTS).issubset(normal["versions"]))
         self.assertEqual(sdk.base.sha256(sdk.registry.maintenance_rust(normal)),
                          sdk.registry.EXPECTED_RUST_SHA256)
-        normal["versions"].append("2.7.4")
+        normal["versions"].append("2.7.5")
         with self.assertRaises(sdk.registry.RegistryError):
             sdk.registry.maintenance_rust(normal)
         with patch.object(release, "REPORT_SHA256", {}), self.assertRaises(sdk.registry.RegistryError):
@@ -53,7 +53,7 @@ class MaintenanceCaptureTests(unittest.TestCase):
             documents = {}
             pins = {}
             for version, test in sdk.TESTS.items():
-                index, platform = sdk.capture.PINS[version]
+                index, platform = sdk.PINS[version]
                 raw = sdk.base.canonical_json({
                     **sdk.execution.EXECUTION_ASSURANCE, **proof,
                     "test_binary_sha256": "2" * 64, "new_auth_mount_reported_case_sensitive_alias": None,
@@ -73,9 +73,9 @@ class MaintenanceCaptureTests(unittest.TestCase):
                     release.verify()
 
     def test_retained_advanced_candidate_report(self):
-        path = sdk.patch.ROOT / "compat/onboarding/2.7.3/sdk-advanced-candidate-tls-v3.json"
+        path = sdk.patch.ROOT / "compat/onboarding/2.7.3/sdk-advanced-candidate-tls-v4.json"
         raw = sdk.base.read_regular_file(path, 65536)
-        self.assertEqual(sdk.base.sha256(raw), "38fb0912ed3bd86ca38dfa0c990fdb63142a8ae75dc0882dc81c5094100c9233")
+        self.assertEqual(sdk.base.sha256(raw), "c5545f01706d9c1fed0b603347286149bf901777a4bce9b94220e7457963ff29")
         report = sdk.base.parse_json(raw, 65536)
         self.assertEqual((report["version"], report["scope"], report["outcome"]),
                          ("2.7.3", "public-sdk-strict-disposable-candidate-build", "passed"))
@@ -136,16 +136,16 @@ class MaintenanceCaptureTests(unittest.TestCase):
 
     def test_retained_server_regressions(self):
         hashes = {
-            "external-keys": "1abe0da7f7e14fb83d5f0bc4e8fb8e1bcec268dd12601baecb883628bc0a292a",
-            "transit": "a0efabc2fa9a4db95de6ba2bf095ecc7cf4e842dfff60d70df62aa98cafa53b5",
-            "pki": "b3b5dc756d74f52189917652c8c703725736faf1d4e1695e2f9faa502b18fb94",
-            "workflow-cas": "6d4de11a9f7f485c334c5226672e59cb21aacae089806a516fc08cfe495dc1ff",
-            "system": "3634a9516d85efbaaab7dd73b0f5b4b50162c1fcf9ebd5833d33e76e03504dfd",
-            "mfa-totp": "eab99c108149fda70c5940431fa3b39098d86782ad0df78838bd7ef7018d51b3",
+            "external-keys": "6dad6f991560748ff6c867088f443c8b843be589d57b2258cad698c488ad45ec",
+            "transit": "107dfb6345d988153fb7f89e0c27d6cfaaf02723365a8cbf7f512d674ee7d832",
+            "pki": "a107c54c553a3bd6ce7a71bde3cc4adfd4deb16ad1df7f97a3fa2b1c8fc767ca",
+            "workflow-cas": "b67896bf42683332d0057fc00417eb36f6fea4c6355508321d07c092a25bc9dc",
+            "system": "91ea39a8f5d212a9cdfaffeafce316e1595be8d001e11d81dd35ff6df91808ae",
+            "mfa-totp": "8ee003ee12757d721c3a3b39f9056c53b5496929bd6917626ca9295c76b79e0b",
         }
         self.assertEqual(set(hashes), set(regressions.SUITES))
         for suite, digest in hashes.items():
-            raw = sdk.base.read_regular_file(sdk.patch.ROOT / f"compat/onboarding/2.7.3/{suite}-tls.json", 65536)
+            raw = sdk.base.read_regular_file(sdk.patch.ROOT / f"compat/onboarding/2.7.3/{suite}-tls-v2.json", 65536)
             self.assertEqual(sdk.base.sha256(raw), digest)
             report = sdk.base.parse_json(raw, 65536)
             self.assertEqual((report["version"], report["suite"], report["outcome"]), ("2.7.3", suite, "passed"))
@@ -189,10 +189,10 @@ class MaintenanceCaptureTests(unittest.TestCase):
 
     def test_retained_fresh_backup_reports(self):
         for suite, module, digest in (
-            ("unseal", backups.unseal, "52d0e1732fd2fa9f80e2ca21a4b234181da3226bf03cd220cf935cbbd610f82e"),
-            ("recovery", backups.recovery, "c298784a7bd0905438b4c8dfaf3910bdc58dd85712e360081ccd4137b1de9a44"),
+            ("unseal", backups.unseal, "d88fba5386a9bce32fc2790cef8358ba124ca708ec5d58377969ce1963f5a648"),
+            ("recovery", backups.recovery, "d4a858f341f6d7f7bcff5e3214647588daf227e30f04d58ae8f5f0ea10ab026b"),
         ):
-            path = sdk.patch.ROOT / f"compat/onboarding/2.7.3/{suite}-backup-tls.json"
+            path = sdk.patch.ROOT / f"compat/onboarding/2.7.3/{suite}-backup-tls-v2.json"
             raw = sdk.base.read_regular_file(path, 65536)
             self.assertEqual(sdk.base.sha256(raw), digest)
             report = sdk.base.parse_json(raw, 65536)
@@ -210,9 +210,9 @@ class MaintenanceCaptureTests(unittest.TestCase):
                 consistency.ready_cluster(nodes, None)
 
     def test_retained_backup_upgrade(self):
-        path = sdk.patch.ROOT / "compat/onboarding/2.7.3/recovery-backup-upgrade-tls.json"
+        path = sdk.patch.ROOT / "compat/onboarding/2.7.3/recovery-backup-upgrade-tls-v2.json"
         raw = sdk.base.read_regular_file(path, 1024 * 1024)
-        self.assertEqual(sdk.base.sha256(raw), "60de2b76c9a6209c76f878dbd2e3745adaf752b421e18806c4fd5c8b2838e20e")
+        self.assertEqual(sdk.base.sha256(raw), "71ed19dfb882564dcc27ab843a4fe34a9ff787d3af6f4137fe68f4402cfc04bc")
         report = sdk.base.parse_json(raw, 1024 * 1024)
         self.assertEqual(report, upgrade.report_for(report["inputs"]))
 
@@ -229,12 +229,13 @@ class MaintenanceCaptureTests(unittest.TestCase):
 
     def test_retained_candidate_reports(self):
         for version, digest in (
-            ("2.6.6", "d2bf2637ea75d83274291e8e7ecb74aab1546ff9105631eeb893b87fadf02226"),
-            ("2.7.3", "646ad2b2bc04486ae76fdb100ba28401280562876202ffe13e053b37b06ca163"),
+            ("2.7.4", "2db2623f96e65b1fdf2c73c3b0b6463b3faa6d5292585560b530420c108d6e94"),
+            ("2.6.6", "90d6befbb2ed820261edb5fafd37f868b4b1388f2edf5214d967fa77cf37fafc"),
+            ("2.7.3", "b393c3e13963e81fd3f3ef94daeed58023637715b679afa79ce5c8d6689462e9"),
         ):
             with self.subTest(version=version):
                 raw = sdk.base.read_regular_file(sdk.patch.ROOT / "compat/onboarding" / version
-                                                 / "sdk-candidate-tls-v3.json", 1024 * 1024)
+                                                 / "sdk-candidate-tls-v4.json", 1024 * 1024)
                 self.assertEqual(sdk.base.sha256(raw), digest)
                 report = sdk.base.parse_json(raw, 1024 * 1024)
                 self.assertEqual(report["version"], version)
@@ -260,7 +261,7 @@ class MaintenanceCaptureTests(unittest.TestCase):
                 upgrade.run()
             inspect.assert_not_called()
 
-    def test_candidate_extends_only_the_two_reviewed_profiles(self):
+    def test_candidate_extends_only_reviewed_profiles(self):
         candidate = sdk.candidate()
         original = sdk.registry.parse_json(sdk.registry.read_regular_file(
             sdk.parent.OUTPUT, sdk.registry.MAX_OUTPUT_BYTES), sdk.registry.MAX_OUTPUT_BYTES)
@@ -269,7 +270,7 @@ class MaintenanceCaptureTests(unittest.TestCase):
         for group, field in (("operations", "ranges"), ("logical_endpoints", "variants")):
             for new, old in zip(candidate[group], original[group], strict=True):
                 self.assertEqual([cell for cell in new[field] if cell["minimum"] not in sdk.TESTS], old[field])
-                for version, predecessor in (("2.6.6", "2.6.5"), ("2.7.3", "2.7.2")):
+                for version, predecessor in (("2.6.6", "2.6.5"), ("2.7.3", "2.7.2"), ("2.7.4", "2.7.2")):
                     a = sdk.parent.selected(new[field], version, optional=True)
                     b = sdk.parent.selected(old[field], predecessor, optional=True)
                     def meaning(cell):
@@ -281,11 +282,11 @@ class MaintenanceCaptureTests(unittest.TestCase):
 
     def test_retained_combined_plugin_sdk_candidate(self):
         root = capture.previous.ROOT / "compat"
-        directory = root / "onboarding/2.7.3/plugin-sdk-candidate-v3"
+        directory = root / "onboarding/2.7.3/plugin-sdk-candidate-v4"
         limit = 2 * 1024 * 1024
         raw = capture.base.read_regular_file(directory / "report.json", limit)
         self.assertEqual(capture.base.sha256(raw),
-                         "8a87bf2c55854b56bfac742834bd07ff8f1babd2c56c2445805839a5503c5bd9")
+                         "86ac5325c95b8a631d501404ba61cfee85d61e761af7273c453a9c277bb8bb86")
         report = capture.base.parse_json(raw, limit)
         self.assertEqual((report["server_version"], report["scope"], report["outcome"]),
                          ("2.7.3", "public-sdk-candidate-only", "passed"))

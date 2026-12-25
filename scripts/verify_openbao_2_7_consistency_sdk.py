@@ -6,9 +6,9 @@ import argparse
 import openbao_2_7_consistency_sdk as fixture
 
 snapshots = fixture.server.snapshots
-RESULT = fixture.ROOT / "compat/onboarding/2.7.0/consistency-sdk-tls-v15.json"
-EXPECTED_SHA256 = "0ae118a172ebc453c7a2c26dce36b7a4d22ec9c709eea01432601e7ad57a684b"
-TEST_BINARY_SHA256 = "f8265aa0e836ba5a31acc7d31c9837ec4ec323641277693cb5586fde9e05f19c"
+RESULT = fixture.ROOT / "compat/onboarding/2.7.0/consistency-sdk-tls-v16.json"
+EXPECTED_SHA256 = "29a05792f9e66b6c96c694113997d410db0e8a5f3c9f10ef55f206fd161c890e"
+TEST_BINARY_SHA256 = "5bca2762b69e67b063b0c7e66f0c79f0e4791403c2e855f670d7f234b8559ebc"
 
 
 def validate_report(report):

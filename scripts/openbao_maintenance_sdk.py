@@ -19,6 +19,7 @@ import generate_openbao_patch_registry as parent
 import openbao_2_6_5_sdk as legacy
 import openbao_2_7_consistency_sdk as execution
 import openbao_maintenance_capture as capture
+import openbao_2_7_4_capture as latest
 import openbao_patch_normal_sdk as normal_sdk
 import openbao_maintenance_profiles as profiles
 
@@ -28,6 +29,9 @@ registry = parent.registry
 FEATURES = legacy.FEATURES
 TESTS = {"2.6.6": "patch_264_live::public_patch_266_tls", "2.7.3": "patch_271_live::public_patch_273_tls"}
 STAGES = {"2.6.6": legacy.STAGES, "2.7.3": ("profile", "approle", "expiry", "transit", "workflow-cas")}
+TESTS[latest.VERSION] = "patch_271_live::public_patch_274_tls"
+STAGES[latest.VERSION] = STAGES["2.7.3"]
+PINS = {**capture.PINS, latest.VERSION: latest.IMAGE}
 ARTIFACTS = profiles.ARTIFACTS
 
 
@@ -39,6 +43,7 @@ def input_hashes():
              str(parent.OUTPUT.relative_to(patch.ROOT))}
     for version in ARTIFACTS:
         paths.update(f"compat/onboarding/{version}/{name}.json" for name in ("openapi", "report"))
+    paths.add("scripts/openbao_2_7_4_capture.py")
     values.update({path: base.read_regular_file(patch.ROOT / path, 2 * 1024 * 1024) for path in paths})
     return {p: base.sha256(data) for p, data in sorted(values.items())}
 
@@ -183,10 +188,13 @@ def run(binary, *, version, strict_candidate):
     inputs = hashes()
     proof = ({"candidate_generated_rust_sha256": base.sha256(registry.rust_output(candidate(), verification_candidate=True)),
               "scope": "strict-candidate-only", "routable": False} if strict_candidate else normal_provenance())
-    index, platform = capture.PINS[version]
+    index, platform = PINS[version]
     release = {"version": version, "image": {"index_digest": index, "linux_amd64_digest": platform}}
     print("Maintenance SDK fixture: verifying signed image", flush=True)
-    capture.verify_signature(version)
+    if version == latest.VERSION:
+        latest.run(image_only=True)
+    else:
+        capture.verify_signature(version)
     podman = str(tls.evidence_tools.protected_path(Path("/usr/bin/podman")))
     openssl = str(tls.evidence_tools.protected_path(Path("/usr/bin/openssl")))
     root = Path(tempfile.mkdtemp(prefix="openbao-maintenance-sdk-", dir="/tmp"))

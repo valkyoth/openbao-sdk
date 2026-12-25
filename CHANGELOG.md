@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+## 2.3.1
+
+- Add an exact OpenBao 2.7.4 profile without expanding external plugin support.
+- Update Rust to 1.101.0, retaining the 1.90 MSRV.
+- Refresh the SDK dependencies, fixture lockfiles, cargo-deny and CI installer.
+
 ## 2.3.0
 
 - Rename the SDK package to `openbao-sdk`. The `openbao` package now

@@ -8,16 +8,16 @@ import openbao_2_7_2_sdk_advanced as fixture
 import verify_openbao_2_7_2 as initial
 
 PINS = {
-    "normal": ("3a59b423bcc3247b84035af403b1588b2bf4b2f0bccc04ae47aa5b75a26cb306",
-               "f8265aa0e836ba5a31acc7d31c9837ec4ec323641277693cb5586fde9e05f19c"),
-    "candidate": ("1f154e0ab789223ad95d1a7bc22d8acb9eaa74e4ad75c4431e35c388abb0172c",
-                  "45646e21ec88c94e191cbbef75887b3e62332a5dbe35e9ae645d5a3d150225d5"),
+    "normal": ("74bb2a48e9909568a0959bec34a51e9d99c45983fc1b38299d870176a267746c",
+               "5bca2762b69e67b063b0c7e66f0c79f0e4791403c2e855f670d7f234b8559ebc"),
+    "candidate": ("72dfaaaaf5da596643f0c60649e296ffab91923999267f5c147e4e9e2e028076",
+                  "fe541a5ffaf2c015e59e0727b7ff67ef9cd8c63a5dad72d2ed4e5ac9c9fd7421"),
 }
 
 
 def output(mode):
     fixture.patch.require(mode in PINS)
-    return initial.OUTPUT / (f"sdk-advanced-{mode}-tls-v8.json")
+    return initial.OUTPUT / (f"sdk-advanced-{mode}-tls-v9.json")
 
 
 def expected(mode, binary):

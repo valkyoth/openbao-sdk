@@ -10,15 +10,18 @@ ARTIFACTS = {
               "839bce14393dc4a4a7816befcfce96971ce79581ee411741e04172ee0121023c"),
     "2.7.3": ("b94f171efed6d6de10362673eb372cda6c660cecb143aef92b8e4b3c7c9b849c",
               "a0f7133be739eb0dc8dff76244f5c527e960321ef1bd780d710549c9e340c95f"),
+    "2.7.4": ("76fadc9b97566e1bb49db4afd914e343ab1e97883c6fd95709bd27f407b4e543",
+              "5d40619c6e29470bb99934bbab2ef1579a5670d3850a46e51c420e484c4d8b21"),
 }
 
 
 def candidate():
+    patches = (("2.6.6", "2.6.5"), ("2.7.3", "2.7.2"), ("2.7.4", "2.7.3"))
     data = registry.read_regular_file(parent.OUTPUT, registry.MAX_OUTPUT_BYTES)
     patch.require(registry.sha256(data) == parent.EXPECTED_SHA256)
     result = registry.parse_json(data, registry.MAX_OUTPUT_BYTES)
     result["routable_versions"] = list(result["versions"])
-    for version, predecessor in (("2.6.6", "2.6.5"), ("2.7.3", "2.7.2")):
+    for version, predecessor in patches:
         for name, digest in zip(("openapi", "report"), ARTIFACTS[version], strict=True):
             path = patch.ROOT / f"compat/onboarding/{version}/{name}.json"
             patch.require(base.sha256(base.read_regular_file(path, 2 * 1024 * 1024)) == digest)

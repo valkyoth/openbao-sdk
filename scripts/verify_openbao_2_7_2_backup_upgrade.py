@@ -7,8 +7,8 @@ from pathlib import Path
 import openbao_2_7_2_backup_upgrade as fixture
 import verify_openbao_2_7_2 as initial
 
-OUTPUT = initial.OUTPUT / "recovery-backup-upgrade-tls-v2.json"
-EXPECTED_SHA256 = "9aaf1e3ff2a3c90b0cecddd243eee16763241acb6088ac4e6492952c7d3610da"
+OUTPUT = initial.OUTPUT / "recovery-backup-upgrade-tls-v3.json"
+EXPECTED_SHA256 = "092081a0a76f65ef891b0fc6230de8798c4f766da716641e0f96d3736be54ca3"
 
 
 def validate(data):

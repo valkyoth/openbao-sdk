@@ -1,6 +1,6 @@
 [package]
 name = "openbao"
-version = "2.3.0"
+version = "2.3.1"
 edition = "2024"
 rust-version = "1.90"
 license = "MIT OR Apache-2.0"
@@ -10,7 +10,7 @@ documentation = "https://docs.rs/openbao"
 readme = "README.md"
 
 [dependencies]
-openbao-sdk = { path = "../..", version = "=2.3.0", default-features = false }
+openbao-sdk = { path = "../..", version = "=2.3.1", default-features = false }
 
 [features]
 default = [

@@ -381,6 +381,7 @@ mod tests {
             OpenBaoVersion::new(2, 7, 1),
             OpenBaoVersion::new(2, 7, 2),
             OpenBaoVersion::new(2, 7, 3),
+            OpenBaoVersion::new(2, 7, 4),
         ] {
             for policy in [
                 OpenBaoCompatibilityPolicyKind::Exact,

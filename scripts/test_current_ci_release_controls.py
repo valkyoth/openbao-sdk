@@ -71,7 +71,7 @@ class CurrentCiReleaseControlsTests(unittest.TestCase):
         historical.validate_workflow()
         original = historical.WORKFLOW_PATH.read_bytes()
         mutations = (
-            original.replace(b"1.100.1", b"1.99.0"),
+            original.replace(b"1.101.0", b"1.99.0"),
             original.replace(b"contents: read", b"contents: write"),
             original.replace(b"persist-credentials: false", b"persist-credentials: true"),
             original.replace(b"actions/upload-artifact@", b"actions/upload-artifact@unreviewed-"),
@@ -88,7 +88,7 @@ class CurrentCiReleaseControlsTests(unittest.TestCase):
     def test_primary_toolchain_pins_agree(self):
         toolchain = tomllib.loads((ROOT / "rust-toolchain.toml").read_text())
         version = toolchain["toolchain"]["channel"]
-        self.assertEqual(version, "1.100.1")
+        self.assertEqual(version, "1.101.0")
         for path in ("scripts/ci_install_rust.sh",
                      ".github/workflows/openbao-compatibility.yml",
                      WORKFLOW):
