@@ -69,8 +69,9 @@
 //! establish compatibility for deployment-specific external plugins.
 //!
 //! With the optional `tracing` feature, request spans include HTTP method,
-//! status, and a redacted URL path shape. Bodies, tokens, and namespaces are
-//! not logged, but even path shapes can reveal operational activity. Deployments
+//! status, and a fixed path label: `/v1/sys/health` for that exact endpoint
+//! or `/v1/<redacted>` otherwise. Bodies, tokens, and namespaces are not logged.
+//! Request metadata can still reveal operational activity. Deployments
 //! with strict path-confidentiality requirements should suppress debug-level
 //! `openbao.request` spans, for example with `EnvFilter::new("openbao=info")`,
 //! or install a tracing layer that omits the `path` field.

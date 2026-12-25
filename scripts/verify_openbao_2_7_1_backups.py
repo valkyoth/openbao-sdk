@@ -8,8 +8,8 @@ import openbao_2_7_1_backups as fixture
 import verify_openbao_2_7_1 as initial
 
 REPORTS = {
-    "unseal": "ae09f39d37b837cf90cdb1a5cfa7acf4755cb028e2dfa7101c8cce526caa2742",
-    "recovery": "064368f32fc4b21f036cab9aaf5eb7383ec69f3a8ad6494ad15c8ad3b373f12a",
+    "unseal": "aaf8084c50f7e73c1867c7b5dda043021caddbcc2f4fd1a4275438c184700a15",
+    "recovery": "898537352337c8655c48a113b47e8cde02264dc473fb7acbb3b172e218d29b61",
 }
 
 

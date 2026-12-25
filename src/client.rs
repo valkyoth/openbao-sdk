@@ -4089,21 +4089,12 @@ pub(crate) fn sanitize_response_chunk_if_unique(chunk: Bytes) -> bool {
 }
 
 #[cfg(feature = "tracing")]
-fn span_safe_path(path: &str) -> String {
-    let mut segments = path.trim_start_matches('/').split('/');
-    let Some(version) = segments.next() else {
-        return "/<redacted>".to_owned();
-    };
-    let Some(mount) = segments.next() else {
-        return format!("/{version}");
-    };
-    let Some(operation) = segments.next() else {
-        return format!("/{version}/{mount}");
-    };
-    if segments.next().is_none() {
-        return format!("/{version}/{mount}/{operation}");
+fn span_safe_path(path: &str) -> &'static str {
+    // Even short paths can contain caller-selected mounts or KV v1 keys.
+    match path {
+        "/v1/sys/health" => "/v1/sys/health",
+        _ => "/v1/<redacted>",
     }
-    format!("/{version}/{mount}/{operation}/<redacted>")
 }
 
 fn validate_json_content_type(response: &reqwest::Response) -> Result<()> {
@@ -6166,14 +6157,16 @@ mod tests {
     #[cfg(feature = "tracing")]
     #[test]
     fn tracing_path_sanitizer_redacts_secret_identifiers() {
-        assert_eq!(
-            super::span_safe_path("/v1/transit/encrypt/classified-payload-key"),
-            "/v1/transit/encrypt/<redacted>"
-        );
-        assert_eq!(
-            super::span_safe_path("/v1/secret/data/compartment-alpha/credentials"),
-            "/v1/secret/data/<redacted>"
-        );
+        for path in [
+            "/v1/custom-mount",
+            "/v1/secret/project-amber",
+            "/v1/transit/encrypt/classified-payload-key",
+            "/v1/secret/data/compartment-alpha/credentials",
+            "/v1/sys/health/extra",
+            "/v1/sys/health-check",
+        ] {
+            assert_eq!(super::span_safe_path(path), "/v1/<redacted>");
+        }
         assert_eq!(super::span_safe_path("/v1/sys/health"), "/v1/sys/health");
     }
 

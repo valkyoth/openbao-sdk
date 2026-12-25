@@ -8,10 +8,10 @@ import openbao_2_6_5_sdk as fixture
 import verify_openbao_2_6_5 as initial
 
 PINS = {
-    "normal": ("e82967b06cd711899df160f911c4cbb3f474e3de63b917fcea82a234648b9e31",
-               "d188388e935bd038c8cb62946323e7ede876ebbb3f33e55195587bb0bddcb613"),
-    "candidate": ("ce402e5ef5a7ba39125141de8ff3c5dc3e20712c9cbaf597df8c7970192ad66f",
-                  "17f8a3b3df525d666df9d12453b7120e94c1a919a446476135c4b3b0e5243638"),
+    "normal": ("365a9c0889e7f3915e609478e7b07f8fc726be4c2a53724f107dedea493bff87",
+               "40c02000d6fe35cce67fffa5b2adba256902b798d3f870b9dc56f979bedee79a"),
+    "candidate": ("b8e2be244cfcdd562b3105c251cc409ade8cc718b823a60af72453384a24a80c",
+                  "d5cbfd685ae8617c2a7b5d73dc604a56d0fc0fe497c876d15403e3373e899a9a"),
 }
 CHECKS = ["exact-version", "tls13", "tls-rejections", "resource-limits", "network-isolation",
           "strict-sdk-profile", "approle-login", "expired-secret-id-denied-without-tidy",

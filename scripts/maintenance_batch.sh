@@ -9,8 +9,8 @@ if (( $# == 0 )) || [[ $# == 1 && ( $1 == --plan || $1 == --full || $1 == --cont
   exec /usr/bin/python3 -E -s -S -B scripts/maintenance_checks.py "$@"
 fi
 case "$#:${1-}" in
-  1:--prior-candidates|1:--prior-patch-sdk|1:--remaining-sdk|1:--maintenance-normal|1:--maintenance-core|1:--maintenance-patches|1:--sdk-refresh|1:--release-refresh) ;;
-  *) echo "Usage: bash scripts/maintenance_batch.sh [--plan|--full|--control-groups|--prior-candidates|--prior-patch-sdk|--remaining-sdk|--maintenance-normal|--maintenance-core|--maintenance-patches|--sdk-refresh|--release-refresh]" >&2; exit 2 ;;
+  1:--prior-candidates|1:--prior-patch-sdk|1:--remaining-sdk|1:--maintenance-normal|1:--maintenance-core|1:--maintenance-patches|1:--server-refresh|1:--sdk-refresh|1:--release-refresh) ;;
+  *) echo "Usage: bash scripts/maintenance_batch.sh [--plan|--full|--control-groups|--prior-candidates|--prior-patch-sdk|--remaining-sdk|--maintenance-normal|--maintenance-core|--maintenance-patches|--server-refresh|--sdk-refresh|--release-refresh]" >&2; exit 2 ;;
 esac
 # mktemp creates a private directory. Do not change the umask inherited by fixtures.
 dir=$(mktemp -d /tmp/openbao-maintenance-batch-XXXXXXXX)
@@ -109,8 +109,12 @@ patch_sdk_refresh() {
 }
 
 patch_refresh() {
-  local suite
   patch_sdk_refresh
+  patch_server_refresh
+}
+
+patch_server_refresh() {
+  local suite
   for suite in external-keys transit pki workflow-cas system mfa-totp; do
     step "273-$suite" sudo "${py[@]}" scripts/openbao_2_7_3_regressions.py --suite "$suite" || :
   done
@@ -202,7 +206,11 @@ main() {
   git rev-parse HEAD > "$dir/commit.txt"
   git status --short > "$dir/worktree.txt"
   trap 'record INTERRUPTED batch -; exit 130' INT TERM HUP
-  if [[ ${1-} == --release-refresh || ${1-} == --sdk-refresh ]]; then
+  if [[ ${1-} == --server-refresh ]]; then
+    # Review server reports before building SDKs that hash their verifiers.
+    prior_server_refresh
+    patch_server_refresh
+  elif [[ ${1-} == --release-refresh || ${1-} == --sdk-refresh ]]; then
     current_ci_refresh
     remaining_sdk
     sdk_job 270-backup-candidate check_openbao_2_7_candidate_sdk openbao_2_7_backup_sdk candidate --build-backup-test --strict-candidate

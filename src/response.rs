@@ -565,7 +565,10 @@ impl fmt::Debug for WrapInfo {
             .field("accessor", &self.accessor.as_ref().map(|_| "<redacted>"))
             .field("ttl", &self.ttl)
             .field("creation_time", &self.creation_time)
-            .field("creation_path", &self.creation_path)
+            .field(
+                "creation_path",
+                &self.creation_path.as_ref().map(|_| "<redacted>"),
+            )
             .finish()
     }
 }
@@ -913,7 +916,7 @@ mod tests {
                 accessor: Some(SecretString::from("wrap-accessor")),
                 ttl: 60,
                 creation_time: None,
-                creation_path: None,
+                creation_path: Some("secret/wrapped-item".into()),
             }),
         };
 
@@ -921,6 +924,13 @@ mod tests {
         assert!(debug.contains("<redacted>"));
         assert!(!debug.contains("wrap-token"));
         assert!(!debug.contains("wrap-accessor"));
+        assert!(!debug.contains("wrapped-item"));
+        let info = envelope
+            .wrap_info
+            .as_ref()
+            .unwrap_or_else(|| panic!("missing wrap info"));
+        assert!(info.creation_path.as_deref() == Some("secret/wrapped-item"));
+        assert!(!format!("{info:#?}").contains("wrapped-item"));
     }
 
     #[test]

@@ -3484,7 +3484,7 @@ impl AuthEnableRequest {
 }
 
 /// Response wrapping lookup metadata.
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Deserialize)]
 pub struct WrappingLookup {
     /// Wrapping token creation time.
     #[serde(default)]
@@ -3495,6 +3495,20 @@ pub struct WrappingLookup {
     /// Wrapping token creation TTL in seconds.
     #[serde(default)]
     pub creation_ttl: u64,
+}
+
+impl fmt::Debug for WrappingLookup {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("WrappingLookup")
+            .field("creation_time", &self.creation_time)
+            .field(
+                "creation_path",
+                &self.creation_path.as_ref().map(|_| "<redacted>"),
+            )
+            .field("creation_ttl", &self.creation_ttl)
+            .finish()
+    }
 }
 
 /// Context for requesting response-wrapped OpenBao JSON responses.
@@ -11421,6 +11435,19 @@ mod tests {
             for policy in [Policy::Exact, Policy::AutomaticStrict, Policy::Range] {
                 assert!(validate(Report::verified(policy, version, None)).is_err());
             }
+        }
+    }
+
+    #[test]
+    fn wrapping_lookup_debug_redacts_creation_path() {
+        let lookup: super::WrappingLookup =
+            serde_json::from_str(r#"{"creation_path":"secret/lookup-item","creation_ttl":60}"#)
+                .unwrap_or_else(|_| panic!("invalid lookup fixture"));
+        assert!(lookup.creation_path.as_deref() == Some("secret/lookup-item"));
+        for debug in [format!("{lookup:?}"), format!("{lookup:#?}")] {
+            assert!(!debug.contains("lookup-item"));
+            assert!(debug.contains("<redacted>"));
+            assert!(debug.contains("creation_ttl: 60"));
         }
     }
 

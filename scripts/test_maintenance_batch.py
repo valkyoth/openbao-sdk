@@ -13,7 +13,7 @@ import openbao_current_ci as ci
 
 @unittest.skipIf(os.geteuid() == 0, "batch requires an unprivileged caller")
 class MaintenanceBatchTests(unittest.TestCase):
-    def test_release_refresh_keeps_seven_ci_results_after_other_builds_fail(self):
+    def test_release_refresh_keeps_current_ci_results_after_other_builds_fail(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             scripts = root / "scripts"
@@ -52,6 +52,17 @@ class MaintenanceBatchTests(unittest.TestCase):
             self.assertTrue({"273-plugin-candidate-live", "270-backup_sdk-strict",
                              "2.7.1-kerberos-sdk", "2.6.6-candidate-live"} <= labels)
             self.assertFalse({"273-transit", "273-backup-upgrade", "270-raw_backup", "271-api"} & labels)
+            server = root / "server"
+            run = subprocess.run(["bash", str(batch), "--server-refresh"], timeout=60,
+                                 capture_output=True, env={**os.environ, "PATH": f"{root}:/usr/bin:/bin",
+                                                           "FAKE_RESULTS": str(server)})
+            self.assertEqual(run.returncode, 0, run.stderr)
+            server_rows = (server / "summary.tsv").read_text().splitlines()[1:]
+            self.assertTrue(all(row.startswith("PASS\t") for row in server_rows))
+            server_labels = {row.split("\t")[1] for row in server_rows}
+            self.assertEqual(server_labels & labels, {"diff-check"})
+            self.assertEqual(server_labels | labels, {row.split("\t")[1] for row in summary[1:]})
+            self.assertTrue({"270-raw_backup", "271-api", "272-backups", "273-pki"} <= server_labels)
             prior = root / "prior"
             run = subprocess.run(["bash", str(batch), "--prior-patch-sdk"], timeout=60,
                                  capture_output=True, env={**os.environ, "PATH": f"{root}:/usr/bin:/bin",

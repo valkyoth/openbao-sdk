@@ -8,7 +8,7 @@ import openbao_2_7_2_backup_upgrade as fixture
 import verify_openbao_2_7_2 as initial
 
 OUTPUT = initial.OUTPUT / "recovery-backup-upgrade-tls-v3.json"
-EXPECTED_SHA256 = "092081a0a76f65ef891b0fc6230de8798c4f766da716641e0f96d3736be54ca3"
+EXPECTED_SHA256 = "0f6b76f9d36ba9a47f4f48d07b01215713dd09dd2a78e7d71cbff46f3ffbd7f9"
 
 
 def validate(data):

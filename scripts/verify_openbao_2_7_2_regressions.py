@@ -25,14 +25,14 @@ REPORTS = {
     "workflow-cas": "fcee42ac29b1b0e538e19574fe3df19ae0bc2d811653ad367344cd12b5c17156",
 }
 CURRENT_REPORTS = {
-    "api": "339e2466e334484c9fe6cb0ffd671a4ee8c081b22b3044bb7efd1f315f1fd2ec",
-    "external-keys": "9d77c293718971d8ecfce7b9afb7d5e58622182f9094a7e0a528f811aac08831",
-    "transit": "57b75b6a8eda92c696c195869ff66f76c9bd904939682dbf041d40728c7ec6d2",
-    "pki": "8cf243e338d017bc727d33c9689373dfc00c374457f1d04a9a53d50dc7fd4a85",
-    "workflow-cas": "9cbfab8ba05665011737974c22508adad69ab6e9aac498d4f93361bd40457255",
+    "api": "e7b629028bb99fbd9a9f3a66e9e162761fab731541fae7f33bc88d237e2dc640",
+    "external-keys": "9123136f7cb40df875db73b24cbb94a40fc50db2f8e11fd21f730846671e1ca7",
+    "transit": "c783bbf4f9d3522f8c6e091f0850792c84af1a2be06f9d50acfaeeeef801fdf5",
+    "pki": "cf7ea344c926240b890f9796258cf2caa701dad7742f43a7392e3faa5c48f843",
+    "workflow-cas": "b94264bacf89d5d2a052f66c24d1251f79e84b1324d5c2c8e2defb1867049d9a",
     "control-groups": "d58796eaa4109f0b1602c129e4be39debeb0b4f147121017ef852ee44c631f92",
-    "system": "e24326ac4eddab3a9e8f9ac5926747f29030b18f995bcc73b3f01e62c19c35ab",
-    "mfa-totp": "63461a4637223aebd5f64094fcb5a4dc1aeea7bbd180f7c80d8cd85538ddc464",
+    "system": "1a3f35ea609f00a31de04a0414ebaa735a5ca327f6372f81664b9c5b004fe362",
+    "mfa-totp": "9df3d76da655d9fa726664ede96ab1beada5a60577515002aa06ac736b09fce2",
 }
 MODULES = {"external-keys": runner.external, "transit": runner.transit, "pki": runner.pki,
            "workflow-cas": runner.workflow, "control-groups": runner.control,

@@ -12,7 +12,8 @@ from maintenance_control_evidence import expected_inputs
 patch, base = runner.patch, runner.base
 OUTPUT = initial.OUTPUT
 OPENAPI_SHA256 = "7e7e778beb427a7be13576076f0a68ae1d4db19fc4bc0819df8fb0f8956d90dc"
-REFRESH_OPENAPI_SHA256 = "5197838a955d3a7ea188c93595f44aa38999cd04a01ec1e04de1335feb1d025d"
+PREVIOUS_OPENAPI_SHA256 = "5197838a955d3a7ea188c93595f44aa38999cd04a01ec1e04de1335feb1d025d"
+REFRESH_OPENAPI_SHA256 = "b18aa1d63957ba2c991c7f66cb902c5307db851b5f77a17e5d6ca6535435ad46"
 # The immutable candidate registry includes these historical report identities.
 REPORTS = {
     "api": "2584a5833089a5b1d99b75eb94f402f8a9253572e3efb12a29514faca08cec55",
@@ -25,14 +26,14 @@ REPORTS = {
     "workflow-cas": "06bc49b04cfa991f73b027906f5cde8ff5980527165eade1c4d05b9ba09874ec",
 }
 CURRENT_REPORTS = {
-    "api": "10683b167546211a82577bbba8530c9aa59959cb9db78e7badfc281be6df7942",
-    "external-keys": "22befe92fd4d7f714f8d02b1ee495af8fa83e46c3b520c05989197b6cdfbf0aa",
-    "transit": "1c82e139a70b2e326bacf95b364be49e1fe009ad56e44e6aee165b4f5520d89e",
-    "pki": "4fead2a422e8b476c52de22881e10ce9287b11e6572576f4612e4e599288dd40",
-    "workflow-cas": "e2955280b705027d007beb47ecd6f57822f304c04635d9493362d28596d2af38",
+    "api": "0982e26df14c1a784727bcd1655130371c270b753614fd8f3050a7156e19c3c0",
+    "external-keys": "c20063fb1ff6613cb5f88162eb882c58b9ad9a41a3d1d6ab4037e7c30c6d9ddd",
+    "transit": "8e2f48626c33507c24a47a14026eda68ba9ebaeefac4ff45e95a62ea1d68fd8c",
+    "pki": "c042e8ec1dddfa0d2115c9241a92102073d0da53981d8da13f364fa366228b2c",
+    "workflow-cas": "dd45cf2c6260257101ea9f0c47dd994ca536d7ad7dc2f55b47ce03f5f54b4c02",
     "control-groups": "5731d362fa9a907aad5c304a6ddba0935a4cf0e0b98f5b3d478429a605674d8d",
-    "system": "eebaf0c762ff48c1191deb2aad09d31617eb0ac1136e36b30968b9808e9fe4e5",
-    "mfa-totp": "164f8fe9374b5e6bdd60947bce803a1747bab2bdd95223f64ab96122b8274068",
+    "system": "72a261f85e8b30363081e967bbed6bcba6861f5f92e03d2a4e7626cee3ae72b1",
+    "mfa-totp": "6bf583e03adf366b67712f9694eecc8d7a6ac74af08fc61b3098eac8b806ae49",
 }
 MODULES = {"external-keys": runner.external, "transit": runner.transit, "pki": runner.pki,
            "workflow-cas": runner.workflow, "control-groups": runner.control,
@@ -102,7 +103,11 @@ def validate_report(suite, data):
 
 
 def validate_api(data, *, refreshed=False):
-    api = initial.checked(data, REFRESH_OPENAPI_SHA256 if refreshed else OPENAPI_SHA256, base.MAX_OPENAPI_BYTES)
+    return validate_pinned_api(data, REFRESH_OPENAPI_SHA256 if refreshed else OPENAPI_SHA256)
+
+
+def validate_pinned_api(data, digest):
+    api = initial.checked(data, digest, base.MAX_OPENAPI_BYTES)
     mounts = initial.verify()["initial-openapi.json"]["mounts"]
     patch.require(api == patch.normalize_api(api["document"], mounts))
     prior = patch.tls.staged.verify()
@@ -112,7 +117,9 @@ def validate_api(data, *, refreshed=False):
 
 def verify():
     api = validate_api(base.read_regular_file(OUTPUT / "openapi.json", base.MAX_OPENAPI_BYTES))
-    validate_api(base.read_regular_file(OUTPUT / "openapi-v3.json", base.MAX_OPENAPI_BYTES), refreshed=True)
+    validate_pinned_api(base.read_regular_file(OUTPUT / "openapi-v3.json", base.MAX_OPENAPI_BYTES),
+                        PREVIOUS_OPENAPI_SHA256)
+    validate_api(base.read_regular_file(OUTPUT / "openapi-v4.json", base.MAX_OPENAPI_BYTES), refreshed=True)
     for suite in REPORTS:
         validate_report(suite, base.read_regular_file(report_path(suite), 128 * 1024))
     return api
@@ -133,7 +140,7 @@ def main():
             if args.retain == "api":
                 api = base.read_regular_file(args.result / "openapi.json", base.MAX_OPENAPI_BYTES)
                 validate_api(api, refreshed=True)
-                base.write_immutable(OUTPUT / "openapi-v3.json", api)
+                base.write_immutable(OUTPUT / "openapi-v4.json", api)
             base.write_immutable(report_path(args.retain), data)
         else:
             verify()

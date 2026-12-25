@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ## 2.3.1
 
+- Redact caller-supplied paths in request tracing and wrapping metadata debug output.
 - Add an exact OpenBao 2.7.4 profile without expanding external plugin support.
 - Update Rust to 1.101.0, retaining the 1.90 MSRV.
 - Refresh the SDK dependencies, fixture lockfiles, cargo-deny and CI installer.

@@ -137,6 +137,50 @@ impl tracing::Subscriber for CapturingSubscriber {
     fn exit(&self, _span: &tracing::span::Id) {}
 }
 
+#[cfg(feature = "kv1")]
+#[tokio::test(flavor = "current_thread")]
+async fn kv1_tracing_redacts_mount_and_single_segment_key() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|_| panic!("bind failed"));
+    let address = listener
+        .local_addr()
+        .unwrap_or_else(|_| panic!("address failed"));
+    let server = thread::spawn(move || {
+        let (mut stream, _) = listener
+            .accept()
+            .unwrap_or_else(|_| panic!("accept failed"));
+        let (request, _) = read_http_request_with_chunk_limit(&mut stream, 64);
+        assert!(request.starts_with("GET /v1/trace-mount/project-amber HTTP/1.1"));
+        let body = r#"{"data":{"ok":true}}"#;
+        write!(stream, "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\nconnection: close\r\ncontent-length: {}\r\n\r\n{body}", body.len())
+            .unwrap_or_else(|_| panic!("response failed"));
+    });
+    let output = Arc::new(Mutex::new(String::new()));
+    let _guard = tracing::subscriber::set_default(CapturingSubscriber {
+        output: output.clone(),
+        next_span: Arc::new(AtomicU64::new(0)),
+    });
+    tracing::callsite::rebuild_interest_cache();
+    let config = OpenBaoConfig::new(format!("http://{address}"))
+        .and_then(OpenBaoConfig::allow_sensitive_local_http_for_tests)
+        .unwrap_or_else(|_| panic!("config failed"));
+    let client = Client::from_config(config)
+        .and_then(|client| client.try_with_token(SecretString::from("trace-test-token")))
+        .unwrap_or_else(|_| panic!("client failed"));
+    let data = client
+        .kv1("trace-mount")
+        .unwrap_or_else(|_| panic!("mount failed"))
+        .read::<serde_json::Value>("project-amber")
+        .await
+        .unwrap_or_else(|_| panic!("read failed"));
+    assert!(data["ok"] == true);
+    server.join().unwrap_or_else(|_| panic!("fixture failed"));
+    let captured = output.lock().unwrap_or_else(|error| error.into_inner());
+    assert!(captured.contains("openbao.request"));
+    assert!(captured.contains("/v1/<redacted>"));
+    assert!(!captured.contains("trace-mount"));
+    assert!(!captured.contains("project-amber"));
+}
+
 #[tokio::test(flavor = "current_thread")]
 async fn typed_transit_tracing_excludes_secret_material() {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|error| panic!("{error}"));

@@ -7,7 +7,7 @@ import openbao_2_7_raw_backup as fixture
 
 snapshots = fixture.snapshots
 RESULT = fixture.ROOT / "compat/onboarding/2.7.0/raw-backup-tls-v5.json"
-EXPECTED_SHA256 = "f4d4be1e9c7c4ab3221287eca16a1d39a15092765bd22411b6a259193fb26d5b"
+EXPECTED_SHA256 = "a1d5c63fc6a2d7b7b0a395fc738b7f530a11c2195e7f2fd760d1ba132b9c7604"
 
 
 def verify():
