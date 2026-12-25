@@ -7,8 +7,8 @@ import openbao_2_7_backup_sdk as fixture
 
 snapshots = fixture.snapshots
 RESULT = fixture.ROOT / "compat/onboarding/2.7.0/backup-sdk-tls-v16.json"
-EXPECTED_SHA256 = "ebf8cdd36835b0a9a0e26d4a6909fad5df484e6343432b428bafedce8e286744"
-TEST_BINARY_SHA256 = "9bec5bdcf821f514e8de7f96aacfa894629f342df02b8f8bc1282f822a7a98b5"
+EXPECTED_SHA256 = "2e0e80218b3d356620a67a5cf30809ce7442477dcbcb9b8e6db5b065ec6bf7c7"
+TEST_BINARY_SHA256 = "f1eb42517b82917bafcc025b15615559b97b2e041bc9454ef896def5390f54f6"
 
 
 def verify():

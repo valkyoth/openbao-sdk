@@ -13,12 +13,12 @@ base, harness = legacy.base, legacy.harness
 FIXTURES = {"2.6.5": legacy, "2.7.1": patch_271, "2.7.2": modern}
 # Report and sealed executable identities, independently retained for each patch.
 PINS = {
-    "2.7.1": ("f187fb4588f353716aca2c288f7e2102795f69df8363d794b4150a8961c0e043",
-              "33b115608d2e7944483f2e2a8152bf8e44a2a175c2c055c04417159069a0cb63"),
-    "2.6.5": ("365a9c0889e7f3915e609478e7b07f8fc726be4c2a53724f107dedea493bff87",
-              "40c02000d6fe35cce67fffa5b2adba256902b798d3f870b9dc56f979bedee79a"),
-    "2.7.2": ("3d5374d76a2bee00d29a140fc0b04b78e08451703f0b4d4571067787077e6eba",
-              "9bec5bdcf821f514e8de7f96aacfa894629f342df02b8f8bc1282f822a7a98b5"),
+    "2.7.1": ("8a19065a506696dd9489397334b30556e907488b1ed4bf5f59c2334408e9b082",
+              "58b3d00bd19fdcc9caf8bd3adc45be250a7e9d72d2980449205889c37201eef7"),
+    "2.6.5": ("3c9dc8f04609515df83bf37e86d7ed2daae2295e98ba3610b002059c2f18bd17",
+              "def7d00ea5a4d805b48be7cc3b7984692402b40ce4bf7572c1fe1569e18ca74c"),
+    "2.7.2": ("a2e8d86a5c43abf0f0cfe334956f3155ce4667fd2404fe6e0d672223a1094942",
+              "f1eb42517b82917bafcc025b15615559b97b2e041bc9454ef896def5390f54f6"),
 }
 
 

@@ -22,6 +22,7 @@ scripts/validate-release-metadata.sh
 /usr/bin/python3 -E -s -S -B scripts/test_current_ci_release_controls.py
 /usr/bin/python3 -E -s -S -B scripts/test_openbao_maintenance_capture.py
 /usr/bin/python3 -E -s -S -B scripts/test_openbao_2_7_4_capture.py
+/usr/bin/python3 -E -s -S -B scripts/test_compare_openbao_captures.py
 /usr/bin/python3 -E -s -S -B scripts/test_openbao_current_ci.py
 /usr/bin/python3 -E -s -S -B scripts/openbao_current_ci.py --check-coverage
 /usr/bin/python3 -E -s -S -B scripts/verify_openbao_current_ci.py

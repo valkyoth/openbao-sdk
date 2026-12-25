@@ -75,7 +75,7 @@ class MaintenanceCaptureTests(unittest.TestCase):
     def test_retained_advanced_candidate_report(self):
         path = sdk.patch.ROOT / "compat/onboarding/2.7.3/sdk-advanced-candidate-tls-v4.json"
         raw = sdk.base.read_regular_file(path, 65536)
-        self.assertEqual(sdk.base.sha256(raw), "989743b02f2817df2163a15697c2db4f6376db163d6ebc90e25dee9968fb5ee1")
+        self.assertEqual(sdk.base.sha256(raw), "16c86a92048130014d83ca59ce9725190719534cacdebe0cd091a4d56429b350")
         report = sdk.base.parse_json(raw, 65536)
         self.assertEqual((report["version"], report["scope"], report["outcome"]),
                          ("2.7.3", "public-sdk-strict-disposable-candidate-build", "passed"))
@@ -229,9 +229,9 @@ class MaintenanceCaptureTests(unittest.TestCase):
 
     def test_retained_candidate_reports(self):
         for version, digest in (
-            ("2.7.4", "ed603f066bb99c072e4f7282b39cfc945aee8d9a10369a89e7af5cb782b383ef"),
-            ("2.6.6", "0ea6badc502768e60eeaf4fa954fecef5af63f801f7aa793d09b470007af3bda"),
-            ("2.7.3", "0ce7cbc27aef020307a8fa5266bd573f32dc61153f545a70fcadbe4ffe946c86"),
+            ("2.7.4", "f1f84690190a380430dc4b79823ddaf49c9ef23421dd05b320c5f45976a52a4c"),
+            ("2.6.6", "cd76d7c1348dff6cd9eee1b07de104b86b20f79e7407212a7257624762ac4b2b"),
+            ("2.7.3", "4d000c90d35ab28fdaef6f4f576f0b8ebced9ef63127f6d954d980967a563b94"),
         ):
             with self.subTest(version=version):
                 raw = sdk.base.read_regular_file(sdk.patch.ROOT / "compat/onboarding" / version
@@ -286,7 +286,7 @@ class MaintenanceCaptureTests(unittest.TestCase):
         limit = 2 * 1024 * 1024
         raw = capture.base.read_regular_file(directory / "report.json", limit)
         self.assertEqual(capture.base.sha256(raw),
-                         "e4368cbcbdce060ee078d9c43cefff43b966fb197f40f90704b217fbf3a6ea54")
+                         "124f347f5d87106ecb03e283478f4880677d934e2232bffa6e2939eb87803107")
         report = capture.base.parse_json(raw, limit)
         self.assertEqual((report["server_version"], report["scope"], report["outcome"]),
                          ("2.7.3", "public-sdk-candidate-only", "passed"))

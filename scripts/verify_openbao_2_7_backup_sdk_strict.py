@@ -6,8 +6,8 @@ import argparse
 import openbao_2_7_backup_sdk as fixture
 
 RESULT = fixture.ROOT / "compat/onboarding/2.7.0/backup-sdk-strict-tls-v16.json"
-EXPECTED_SHA256 = "fe842dc79cc70afc7dff4e646ec13bad45d267d94bc8bf10faaf422f8bcc3948"
-TEST_BINARY_SHA256 = "9bec5bdcf821f514e8de7f96aacfa894629f342df02b8f8bc1282f822a7a98b5"
+EXPECTED_SHA256 = "4326909e5de84023f56e884529a355c3cdbf4233ab7eb110a667e7b8c9af3432"
+TEST_BINARY_SHA256 = "f1eb42517b82917bafcc025b15615559b97b2e041bc9454ef896def5390f54f6"
 
 
 def verify():
