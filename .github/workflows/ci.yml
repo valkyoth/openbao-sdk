@@ -38,7 +38,7 @@ jobs:
 
       - name: Install security tools
         # taiki-e/install-action v2.91.8
-        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87
+        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037
         with:
           tool: cargo-deny@0.22.3,cargo-audit@0.23.0,cargo-sbom@0.10.0
 
